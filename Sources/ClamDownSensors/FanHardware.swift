@@ -190,10 +190,14 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
 
     /// Tries even when control reads as unsupported: that reading can change between helper starts, and a take-over
     /// recorded by an earlier start must still be undone. A Mac without the keys has nothing to undo.
+    /// A fan whose mode reads as automatic is macOS's already and is left alone: on a MacBook Pro with its fans at
+    /// 0 rpm the SMC refused `F0Md` = 0 (result 0x82) for such a fan, and that refusal kept the helper "holding"
+    /// fans it never had (agent, 2026-11-29). A mode that cannot be read is written anyway.
     public func releaseFans() throws {
         try lock.withLock {
             var firstError: Error?
             for index in 0..<fanCount where smc.has("F\(index)Md") {
+                if let mode = smc.read("F\(index)Md")?.number, mode != 1 { continue }
                 do { try smc.write("F\(index)Md", bytes: [0]) } catch { firstError = firstError ?? error }
             }
             if smc.has("Ftst") {
