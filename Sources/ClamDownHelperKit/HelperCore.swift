@@ -90,8 +90,9 @@ public actor HelperCore {
     private var lidClosedAtLastReading: Bool?
     /// The hand-back failure last written down, with what was done meanwhile.
     private var releaseEntry: String?
-    /// The refused take-over last written down, until a take-over works or the helper stops driving the fans.
-    private var refusalEntry: String?
+    /// True once a refused take-over is written down, until a take-over works, another fault comes or the helper
+    /// stops driving the fans. Not the reason's text: macOS can blame another fan on the next try.
+    private var refusalWritten = false
     /// Why the last switch-off failed, until one succeeds. The watchdog retries it on every tick, so only a new one
     /// is written down.
     private var switchOffProblem: String?
@@ -573,7 +574,7 @@ public actor HelperCore {
                 journal?.change(.fans, "took the fans from macOS at \(Self.celsius(temperature)) followed, "
                     + "\(Self.rounded(percent)) % of their range")
             }
-            refusalEntry = nil
+            refusalWritten = false
             if override != fanOverride {
                 journal?.change(.fans, describe(override, reading: reading, followed: temperature))
             }
@@ -660,7 +661,7 @@ public actor HelperCore {
     private func stopDriving(because cause: String) {
         fanIdle = true
         fanOverride = nil
-        refusalEntry = nil
+        refusalWritten = false
         health.pause()
         releaseFansIfHeld(because: cause)
     }
@@ -672,8 +673,8 @@ public actor HelperCore {
         lagWatch = LagWatch()
         health.fault(reason, refusedByMacOS: refusedByMacOS, now: now)
         // A refusal is asked again every 30 seconds without end: only a new one is written down.
-        let repeatedRefusal = refusedByMacOS && reason == refusalEntry
-        refusalEntry = refusedByMacOS ? reason : nil
+        let repeatedRefusal = refusedByMacOS && refusalWritten
+        refusalWritten = refusedByMacOS
         let hold = holdAtFullSpeed(now: now)
         if hold.held {
             journal?.failure(.fans, "\(reason) → every fan runs at full speed while the lid is closed; "

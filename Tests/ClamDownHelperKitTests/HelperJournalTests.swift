@@ -79,7 +79,11 @@ import ClamDownSensors
                               journal: journal)
         try await core.enable(lowPowerOnBattery: false, now: at(0))
         try await core.setFanPolicy(FanPolicy(points: [.init(temperature: 60, speed: 50)], onlyWhenLidClosed: true), now: at(0))
-        for second in stride(from: 3, through: 600, by: 3) { await core.updateFans(now: at(second)) }
+        for second in stride(from: 3, through: 600, by: 3) {
+            // A refusal that blames another fan on the next try is no new problem.
+            fans.refuseTakeOver(fan: (second / 30) % 2)
+            await core.updateFans(now: at(second))
+        }
         fans.refuseTakeOver(false)
         for second in stride(from: 603, through: 633, by: 3) { await core.updateFans(now: at(second)) }
 
