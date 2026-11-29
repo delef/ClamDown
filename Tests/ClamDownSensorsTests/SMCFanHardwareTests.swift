@@ -131,6 +131,16 @@ import ClamDownShared
         #expect(fake.writtenKeys == ["F1Md", "Ftst"])
     }
 
+    /// A fan macOS already has needs no hand-back. On a MacBook Pro whose fans stood at 0 rpm, the SMC refused
+    /// `F0Md` = 0 (result 0x82) for a fan it never let go of, and the failed hand-back left the helper holding
+    /// nothing for 24 minutes (agent, 2026-11-29).
+    @Test func releaseLeavesAFanMacOSAlreadyHasAlone() throws {
+        let fake = smc(fanModes: [0, 1])
+        fake.failingWrites = ["F0Md"]
+        try hardware(fake).releaseFans()
+        #expect(fake.writtenKeys == ["F1Md", "Ftst"])
+    }
+
     /// Control can read as unsupported at one helper start (a target key that does not read as a float) after an
     /// earlier start took the fans; the release must still reach them.
     @Test func releaseReachesTheFansWhenControlReadsAsUnsupported() throws {
