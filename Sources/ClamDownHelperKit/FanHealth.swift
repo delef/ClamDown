@@ -2,9 +2,12 @@ import ClamDownShared
 
 /// Whether fan control is working, and when to try again after a fault.
 ///
-/// A fault hands the fans to macOS (the caller does that) and the helper tries again after `retryAfter`.
+/// A fault ends control (the caller runs the fans at full speed or hands them to macOS) and the helper tries again
+/// after `retryAfter`.
 /// `faultsToStop` faults in a row mean stopped: the helper then tries only every `stoppedRetryEvery`, and
-/// returns to controlling once a try has held for `holdToRecover`. The count of faults goes back to zero only
+/// returns to controlling once a try has held for `holdToRecover`. A take-over macOS refused is tried again every
+/// `retryAfter` even when stopped: macOS has the fans meanwhile anyway, and on a MacBook Pro whose fans stood at
+/// 0 rpm the 5-minute retry left a closed Mac to macOS for 24 minutes (agent, 2026-11-29). The count of faults goes back to zero only
 /// after `quietReset` of control without a fault, so a fan that takes the write and lags again still counts.
 ///
 /// Times come from `SuspendingClock`, which stands still while the Mac sleeps: a gap only means ticks were
@@ -29,6 +32,8 @@ public struct FanHealth: Sendable {
     public private(set) var reason: String?
     private var faults = 0
     private var lastFault: SuspendingClock.Instant?
+    /// True when the last fault was macOS refusing to hand a fan over.
+    private var lastFaultRefused = false
     /// When the current run of good ticks began.
     private var holdingSince: SuspendingClock.Instant?
 
@@ -42,11 +47,12 @@ public struct FanHealth: Sendable {
         self.holdToRecover = holdToRecover
     }
 
-    /// The fans were handed back to macOS because of `reason`.
-    public mutating func fault(_ reason: String, now: SuspendingClock.Instant) {
+    /// Control failed because of `reason`. `refusedByMacOS`: macOS would not hand a fan over.
+    public mutating func fault(_ reason: String, refusedByMacOS: Bool = false, now: SuspendingClock.Instant) {
         faults += 1
         self.reason = reason
         lastFault = now
+        lastFaultRefused = refusedByMacOS
         holdingSince = nil
         state = faults >= faultsToStop ? .stopped : .retrying
     }
@@ -81,7 +87,7 @@ public struct FanHealth: Sendable {
         switch state {
         case .controlling, .idle: return true
         case .retrying: return lastFault.duration(to: now) >= retryAfter
-        case .stopped: return lastFault.duration(to: now) >= stoppedRetryEvery
+        case .stopped: return lastFault.duration(to: now) >= (lastFaultRefused ? retryAfter : stoppedRetryEvery)
         }
     }
 
@@ -91,6 +97,7 @@ public struct FanHealth: Sendable {
         reason = nil
         faults = 0
         lastFault = nil
+        lastFaultRefused = false
         holdingSince = nil
     }
 }

@@ -82,9 +82,12 @@ public actor HelperCore {
     private var fanIdle = true
     /// Why the last hand-back to macOS failed, until one succeeds.
     private var releaseProblem: String?
-    /// True while a hand-back has failed and at least one fan still in manual mode runs at full speed. A failed
-    /// take-over leaves no fan in manual mode, and then macOS drives them all.
+    /// True while ClamDown does not follow the curve but runs at least one fan it holds at full speed: after a fault
+    /// with the lid closed, or while a hand-back fails. A failed take-over leaves no fan in manual mode, and then
+    /// macOS drives them all.
     private var heldFansAtFullSpeed = false
+    /// The lid in the last reading of the sensors, for a tick whose reading fails.
+    private var lidClosedAtLastReading: Bool?
     /// The hand-back failure last written down, with what was done meanwhile.
     private var releaseEntry: String?
     /// Why the last switch-off failed, until one succeeds. The watchdog retries it on every tick, so only a new one
@@ -489,11 +492,12 @@ public actor HelperCore {
             fanIdle = false
             if health.mayTry(now: now) {
                 fault("Could not read the sensors: \(error)", now: now)
-            } else {
+            } else if !holdAtFullSpeed(now: now).held {
                 releaseFansIfHeld(because: "a retry after a fault is waiting")
             }
             return
         }
+        lidClosedAtLastReading = reading.lidClosed
         // Kept up while the lid is open too, so closing it finds the averages and the watches already right.
         let observation = decision.observe(Self.sensors(reading), now: now)
         // Every return below leaves this tick in the trace with what it got to.
@@ -509,6 +513,10 @@ public actor HelperCore {
         guard health.mayTry(now: now) else {
             tick.outcome = .waiting
             fanOverride = nil
+            if holdAtFullSpeed(now: now).held {
+                tick.targets = fanTargets
+                return
+            }
             releaseFansIfHeld(because: "a retry after a fault is waiting")
             return
         }
@@ -563,11 +571,13 @@ public actor HelperCore {
             fanTargets = targets
             fanTargetsWritten = now
             fanOverride = override
+            heldFansAtFullSpeed = false
             health.tickHeld(now: now)
             tick.targets = targets
             tick.outcome = .set
         } catch {
-            fault("Could not set the fan speed: \(error)", now: now)
+            let refused = if case FanHardwareError.notReleasedBySystem = error { true } else { false }
+            fault("Could not set the fan speed: \(error)", refusedByMacOS: refused, now: now)
         }
     }
 
@@ -633,7 +643,7 @@ public actor HelperCore {
             hottestTemperature: hottest?.celsius,
             hottestGroup: hottest?.group,
             groupTemperatures: followed ?? [:],
-            fansAtFullSpeed: fansHeld && releaseProblem != nil && heldFansAtFullSpeed
+            fansAtFullSpeed: fansHeld && heldFansAtFullSpeed
         )
     }
 
@@ -645,13 +655,34 @@ public actor HelperCore {
         releaseFansIfHeld(because: cause)
     }
 
-    /// Hands the fans to macOS after a fault; `health` decides when to take them again.
-    private func fault(_ reason: String, now: SuspendingClock.Instant) {
+    /// Runs the fans at full speed after a fault with the lid closed, or else hands them to macOS; `health` decides
+    /// when to follow the curve again.
+    private func fault(_ reason: String, refusedByMacOS: Bool = false, now: SuspendingClock.Instant) {
         fanOverride = nil
         lagWatch = LagWatch()
-        health.fault(reason, now: now)
-        journal?.failure(.fans, "\(reason) → macOS drives the fans; control is \(health.state.rawValue)")
+        health.fault(reason, refusedByMacOS: refusedByMacOS, now: now)
+        let hold = holdAtFullSpeed(now: now)
+        if hold.held {
+            journal?.failure(.fans, "\(reason) → every fan runs at full speed while the lid is closed; "
+                + "control is \(health.state.rawValue)")
+            return
+        }
+        journal?.failure(.fans, "\(reason) → macOS drives the fans\(hold.whyNot.map { " (\($0))" } ?? ""); "
+            + "control is \(health.state.rawValue)")
         releaseFansIfHeld(because: "of a fault")
+    }
+
+    /// With the lid closed, a fault keeps the fans and runs every one at full speed, because macOS keeps a closed
+    /// MacBook's fans too slow: «Нам известно, что MacOS базово не предназначена для работы от батареи с закрытой
+    /// крышкой (для чего программа и создавалась), поэтому отдавать нельзя (по возможности)» (owner, 2026-11-29).
+    /// Only while every fan is still in manual mode: `Ftst` = 1 with a fan macOS has back could leave that fan driven
+    /// by no one. When not every fan runs at full speed the caller hands them back; `whyNot` says why, when it tried.
+    private func holdAtFullSpeed(now: SuspendingClock.Instant) -> (held: Bool, whyNot: String?) {
+        guard lidClosedAtLastReading == true, fansHeld, releaseProblem == nil, let hardware else { return (false, nil) }
+        let (set, note) = runHeldFansAtMaximum(hardware)
+        guard set == hardware.fanCount else { return (false, note) }
+        fanTargetsWritten = now
+        return (true, nil)
     }
 
     /// True when the reading holds every fan the hardware has, each at its own SMC index.
@@ -669,7 +700,7 @@ public actor HelperCore {
             try hardware.releaseFans()
         } catch {
             let problem = "Could not hand the fans back to macOS: \(error)"
-            let meanwhile = runHeldFansAtMaximum(hardware)
+            let meanwhile = runHeldFansAtMaximum(hardware).note
             // Tried on every tick: only a new problem is written down.
             let entry = "\(problem); \(meanwhile)"
             if entry != releaseEntry { journal?.failure(.fans, entry) }
@@ -689,12 +720,14 @@ public actor HelperCore {
 
     /// Best effort: sets every fan still in manual mode to its maximum. A fan macOS already has is left to macOS:
     /// taking it back could block the tick for seconds and fight macOS on every tick.
-    /// The take-over stays on disk, because the fans are still held. Returns what it did, for the journal; a failure
-    /// is retried with the hand-back on the next tick.
-    private func runHeldFansAtMaximum(_ hardware: FanHardware) -> String {
+    /// The take-over stays on disk, because the fans are still held. Returns how many fans got their maximum, and
+    /// what it did, for the journal; a failure is retried on the next tick.
+    private func runHeldFansAtMaximum(_ hardware: FanHardware) -> (set: Int, note: String) {
         let reading = Result { try hardware.read() }
         let maxima: [Double]?
-        if case .success(let reading) = reading, isComplete(reading, hardware) {
+        // A broken range would make "maximum" 0 rpm or under the minimum, so the last good maxima stand in.
+        if case .success(let reading) = reading, isComplete(reading, hardware),
+           reading.fans.allSatisfy({ $0.maximum > 0 && $0.maximum >= $0.minimum }) {
             maxima = reading.fans.map(\.maximum)
         } else {
             maxima = knownFanMaxima
@@ -702,17 +735,18 @@ public actor HelperCore {
         guard let maxima, maxima.count == hardware.fanCount else {
             let why = if case .failure(let error) = reading { "the fans cannot be read (\(error))" } else { "the reading misses a fan" }
             heldFansAtFullSpeed = false
-            return "cannot run them at full speed meanwhile: \(why), and their maximum is not known"
+            return (0, "cannot run them at full speed meanwhile: \(why), and their maximum is not known")
         }
         do {
             let set = try hardware.setTargetsIfHeld(maxima)
             fanTargets = maxima
             heldFansAtFullSpeed = set > 0
-            return set > 0 ? "running \(set) of \(maxima.count) fans at full speed meanwhile"
+            let note = set > 0 ? "running \(set) of \(maxima.count) fans at full speed meanwhile"
                 : "no fan is in manual mode, so macOS drives them meanwhile"
+            return (set, note)
         } catch {
             heldFansAtFullSpeed = false
-            return "could not run them at full speed meanwhile either: \(error)"
+            return (0, "could not run them at full speed meanwhile either: \(error)")
         }
     }
 

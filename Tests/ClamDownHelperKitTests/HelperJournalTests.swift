@@ -35,10 +35,11 @@ import ClamDownSensors
             "fans change: took the fans from macOS at 46.0 °C followed, 100 % of their range",
             "fans change: full speed: the battery is hot (46.0 °C)",
             "fans change: full speed ended: back to the curve at 42.0 °C followed",
-            "fans failure: Could not set the fan speed: FakeFailure() → macOS drives the fans; control is retrying",
-            "fans change: handed the fans back to macOS because of a fault",
+            "fans failure: Could not set the fan speed: FakeFailure() → every fan runs at full speed while the lid is "
+                + "closed; control is retrying",
             "mode change: off: no heartbeat from the app for 90.0 seconds; sleep disabled back to false, "
                 + "Low Power Mode on battery back to false",
+            "fans change: handed the fans back to macOS because the mode is off",
             "sleep change: asked macOS to sleep the abandoned Mac (request 1)",
         ])
         // Every tick that read the sensors is in the trace, the failed one too.

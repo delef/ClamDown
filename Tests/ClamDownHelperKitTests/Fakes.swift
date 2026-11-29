@@ -204,6 +204,8 @@ final class FakeFans: FanHardware, @unchecked Sendable {
     private var releases = 0
     private var setFails = false
     private var releaseFails = false
+    private var readFails = false
+    private var refusesTakeOver = false
     private var held = false
     private var follows = false
     /// Each fan's manual mode, as `F<n>Md` would say.
@@ -253,9 +255,13 @@ final class FakeFans: FanHardware, @unchecked Sendable {
     func set(fans: [FanReading]) { lock.withLock { reading.fans = fans } }
     func failSet(_ fails: Bool = true) { lock.withLock { setFails = fails } }
     func failRelease(_ fails: Bool = true) { lock.withLock { releaseFails = fails } }
+    func failRead(_ fails: Bool = true) { lock.withLock { readFails = fails } }
+    /// macOS keeps every fan it has: `setTargets` takes none and throws as the SMC fan hardware does.
+    func refuseTakeOver(_ refuses: Bool = true) { lock.withLock { refusesTakeOver = refuses } }
 
     func read() throws -> HardwareReading {
-        lock.withLock {
+        try lock.withLock {
+            if readFails { throw FakeFailure() }
             guard follows, let last = setCalls.last else { return reading }
             var followed = reading
             for (index, rpm) in last.prefix(followed.fans.count).enumerated() { followed.fans[index].rpm = rpm }
@@ -267,6 +273,9 @@ final class FakeFans: FanHardware, @unchecked Sendable {
         log?.append("set targets")
         try lock.withLock {
             if setFails { throw FakeFailure() }
+            if refusesTakeOver, let fan = manual.firstIndex(of: false) {
+                throw FanHardwareError.notReleasedBySystem(fan: fan)
+            }
             takeOvers += manual.filter { !$0 }.count
             manual = Array(repeating: true, count: manual.count)
             held = true
