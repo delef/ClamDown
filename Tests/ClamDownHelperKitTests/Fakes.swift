@@ -274,10 +274,12 @@ final class FakeFans: FanHardware, @unchecked Sendable {
         }
     }
 
-    func setTargetsIfHeld(_ rpms: [Double]) throws {
+    func setTargetsIfHeld(_ rpms: [Double]) throws -> Int {
         log?.append("set targets if held")
-        lock.withLock {
-            heldCalls.append(rpms.enumerated().map { index, rpm in index < manual.count && manual[index] ? rpm : nil })
+        return lock.withLock {
+            let written = rpms.enumerated().map { index, rpm in index < manual.count && manual[index] ? rpm : nil }
+            heldCalls.append(written)
+            return written.compactMap { $0 }.count
         }
     }
 

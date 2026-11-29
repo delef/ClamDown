@@ -82,6 +82,9 @@ public actor HelperCore {
     private var fanIdle = true
     /// Why the last hand-back to macOS failed, until one succeeds.
     private var releaseProblem: String?
+    /// True while a hand-back has failed and at least one fan still in manual mode runs at full speed. A failed
+    /// take-over leaves no fan in manual mode, and then macOS drives them all.
+    private var heldFansAtFullSpeed = false
     /// The hand-back failure last written down, with what was done meanwhile.
     private var releaseEntry: String?
     /// Why the last switch-off failed, until one succeeds. The watchdog retries it on every tick, so only a new one
@@ -630,7 +633,7 @@ public actor HelperCore {
             hottestTemperature: hottest?.celsius,
             hottestGroup: hottest?.group,
             groupTemperatures: followed ?? [:],
-            handBackFailed: fansHeld && releaseProblem != nil
+            fansAtFullSpeed: fansHeld && releaseProblem != nil && heldFansAtFullSpeed
         )
     }
 
@@ -677,6 +680,7 @@ public actor HelperCore {
         journal?.change(.fans, "handed the fans back to macOS because \(cause)")
         releaseProblem = nil
         releaseEntry = nil
+        heldFansAtFullSpeed = false
         fansHeld = false
         fanTargets = nil
         lagWatch = LagWatch()
@@ -697,13 +701,17 @@ public actor HelperCore {
         }
         guard let maxima, maxima.count == hardware.fanCount else {
             let why = if case .failure(let error) = reading { "the fans cannot be read (\(error))" } else { "the reading misses a fan" }
+            heldFansAtFullSpeed = false
             return "cannot run them at full speed meanwhile: \(why), and their maximum is not known"
         }
         do {
-            try hardware.setTargetsIfHeld(maxima)
+            let set = try hardware.setTargetsIfHeld(maxima)
             fanTargets = maxima
-            return "running them at full speed meanwhile"
+            heldFansAtFullSpeed = set > 0
+            return set > 0 ? "running \(set) of \(maxima.count) fans at full speed meanwhile"
+                : "no fan is in manual mode, so macOS drives them meanwhile"
         } catch {
+            heldFansAtFullSpeed = false
             return "could not run them at full speed meanwhile either: \(error)"
         }
     }

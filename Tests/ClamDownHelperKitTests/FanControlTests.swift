@@ -1031,7 +1031,7 @@ import ClamDownShared
         let status = await core.coolingStatus()
         #expect(status.problem?.hasPrefix("Could not hand the fans back to macOS") == true)
         #expect(status.control == .retrying)
-        #expect(status.handBackFailed)
+        #expect(status.fansAtFullSpeed)
         fans.set(temperature: 70)
         await core.updateFans(now: at(6))
         await core.updateFans(now: at(9))
@@ -1043,7 +1043,7 @@ import ClamDownShared
         await core.updateFans(now: at(12))
         #expect(!fans.isHeld)
         #expect(store.saved?.fansManual == nil)
-        #expect(await !core.coolingStatus().handBackFailed)
+        #expect(await !core.coolingStatus().fansAtFullSpeed)
         await ticks(core, from: 15, to: 27)
         #expect(fans.heldWrites.count == 3)
         #expect(fans.targets.count == 1)  // the full-speed path never took the fans over
@@ -1068,6 +1068,19 @@ import ClamDownShared
         #expect(fans.heldWrites == [[5000, nil], [5000, nil]])
         #expect(fans.takeOverCount == takeOvers)
         #expect(fans.targets.count == 1)
+    }
+
+    /// A take-over that macOS refused leaves no fan in manual mode. When the hand-back then fails too, nothing runs
+    /// at full speed, so the user is told that macOS has the fans, not that they run at full speed.
+    @Test func failedReleaseWithNoFanTakenDoesNotClaimFullSpeed() async throws {
+        let (core, fans, _) = try await enabled()
+        fans.failSet()
+        fans.failRelease()
+        try await core.setFanPolicy(curve, now: at(0))
+        #expect(fans.heldWrites == [[nil]])
+        let status = await core.coolingStatus()
+        #expect(status.problem?.hasPrefix("Could not hand the fans back to macOS") == true)
+        #expect(!status.fansAtFullSpeed)
     }
 
     /// A fan that drops out of the reading keeps the maximum it was last read with.

@@ -67,7 +67,9 @@ public protocol FanHardware: SensorReading {
     func setTargets(_ rpms: [Double]) throws
     /// Sets the target of each fan that is still in manual mode, in fan order, and leaves a fan that macOS
     /// already has to macOS. Never takes a fan over, so it never waits for macOS.
-    func setTargetsIfHeld(_ rpms: [Double]) throws
+    /// Returns how many fans got a target.
+    @discardableResult
+    func setTargetsIfHeld(_ rpms: [Double]) throws -> Int
     /// Hands every fan back to macOS. Safe to call when ClamDown does not hold them.
     func releaseFans() throws
 }
@@ -161,15 +163,21 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         }
     }
 
-    public func setTargetsIfHeld(_ rpms: [Double]) throws {
+    @discardableResult
+    public func setTargetsIfHeld(_ rpms: [Double]) throws -> Int {
         guard supportsControl else { throw FanHardwareError.unsupported }
         guard rpms.count == fanCount else { throw FanHardwareError.wrongFanCount(expected: fanCount, got: rpms.count) }
-        try lock.withLock {
+        return try lock.withLock {
             var firstError: Error?
+            var set = 0
             for (index, rpm) in rpms.enumerated() where smc.read("F\(index)Md")?.number == 1 {
-                do { try smc.write("F\(index)Tg", bytes: Self.floatBytes(rpm)) } catch { firstError = firstError ?? error }
+                do {
+                    try smc.write("F\(index)Tg", bytes: Self.floatBytes(rpm))
+                    set += 1
+                } catch { firstError = firstError ?? error }
             }
             if let firstError { throw firstError }
+            return set
         }
     }
 
