@@ -90,6 +90,8 @@ public actor HelperCore {
     private var lidClosedAtLastReading: Bool?
     /// The hand-back failure last written down, with what was done meanwhile.
     private var releaseEntry: String?
+    /// The refused take-over last written down, until a take-over works or the helper stops driving the fans.
+    private var refusalEntry: String?
     /// Why the last switch-off failed, until one succeeds. The watchdog retries it on every tick, so only a new one
     /// is written down.
     private var switchOffProblem: String?
@@ -472,7 +474,8 @@ public actor HelperCore {
     /// in every other case it hands the fans back to macOS if ClamDown holds them.
     /// The speed itself is `FanDecision`'s; this reads the sensors, applies it and handles faults.
     /// Any fault (a failed read or write, a lost temperature, a fan that drops out of the reading or does not
-    /// follow its target) hands the fans back to macOS; `FanHealth` says when to take them again.
+    /// follow its target) runs the held fans at full speed while the lid is closed, and otherwise hands them back to
+    /// macOS; `FanHealth` says when to take them again.
     public func updateFans(now: SuspendingClock.Instant = .now) {
         guard !terminating else { return }
         guard let policy = fanPolicy, !policy.isOff else {
@@ -557,14 +560,20 @@ public actor HelperCore {
         tick.percent = percent
         tick.override = override
         do {
-            if !fansHeld {
+            let takingOver = !fansHeld
+            if takingOver {
                 // Record the take-over before touching the fans, so a crash cannot leave them stuck.
                 try recordFansHeld(true)
                 fansHeld = true
+            }
+            try hardware.setTargets(targets)
+            // Written once the fans took the targets: a take-over macOS refuses is retried every 30 seconds, and
+            // an entry for each try would push the changes out of the log (agent, 2026-11-29).
+            if takingOver {
                 journal?.change(.fans, "took the fans from macOS at \(Self.celsius(temperature)) followed, "
                     + "\(Self.rounded(percent)) % of their range")
             }
-            try hardware.setTargets(targets)
+            refusalEntry = nil
             if override != fanOverride {
                 journal?.change(.fans, describe(override, reading: reading, followed: temperature))
             }
@@ -651,6 +660,7 @@ public actor HelperCore {
     private func stopDriving(because cause: String) {
         fanIdle = true
         fanOverride = nil
+        refusalEntry = nil
         health.pause()
         releaseFansIfHeld(because: cause)
     }
@@ -661,15 +671,20 @@ public actor HelperCore {
         fanOverride = nil
         lagWatch = LagWatch()
         health.fault(reason, refusedByMacOS: refusedByMacOS, now: now)
+        // A refusal is asked again every 30 seconds without end: only a new one is written down.
+        let repeatedRefusal = refusedByMacOS && reason == refusalEntry
+        refusalEntry = refusedByMacOS ? reason : nil
         let hold = holdAtFullSpeed(now: now)
         if hold.held {
             journal?.failure(.fans, "\(reason) → every fan runs at full speed while the lid is closed; "
                 + "control is \(health.state.rawValue)")
             return
         }
-        journal?.failure(.fans, "\(reason) → macOS drives the fans\(hold.whyNot.map { " (\($0))" } ?? ""); "
-            + "control is \(health.state.rawValue)")
-        releaseFansIfHeld(because: "of a fault")
+        if !repeatedRefusal {
+            journal?.failure(.fans, "\(reason) → macOS drives the fans\(hold.whyNot.map { " (\($0))" } ?? ""); "
+                + "control is \(health.state.rawValue)")
+        }
+        releaseFansIfHeld(because: "of a fault", quietly: repeatedRefusal)
     }
 
     /// With the lid closed, a fault keeps the fans and runs every one at full speed, because macOS keeps a closed
@@ -694,7 +709,8 @@ public actor HelperCore {
     /// Hands the fans back to macOS. A failure keeps `fansHeld`, so the next call tries again, and runs the
     /// fans at full speed meanwhile: nothing drives them while ClamDown is not in control, and a fan left at
     /// its last target could stay slow on a Mac that is heating up.
-    private func releaseFansIfHeld(because cause: String) {
+    /// `quietly`: a hand-back after a refusal already written down leaves no entry.
+    private func releaseFansIfHeld(because cause: String, quietly: Bool = false) {
         guard fansHeld, let hardware else { return }
         do {
             try hardware.releaseFans()
@@ -708,7 +724,7 @@ public actor HelperCore {
             releaseEntry = entry
             return
         }
-        journal?.change(.fans, "handed the fans back to macOS because \(cause)")
+        if !quietly { journal?.change(.fans, "handed the fans back to macOS because \(cause)") }
         releaseProblem = nil
         releaseEntry = nil
         heldFansAtFullSpeed = false

@@ -1018,16 +1018,16 @@ import ClamDownShared
         #expect(fans.isHeld)
     }
 
-    /// Until macOS hands a fan over it has them all anyway, so asking again every 30 seconds costs nothing, even
-    /// after control has stopped. On a MacBook Pro the SMC would not hand over fans standing at 0 rpm, and the
-    /// 5-minute retry left a closed Mac to macOS for 24 minutes (agent, 2026-11-29).
+    /// Until macOS hands a fan over it has them all anyway, so asking again every 30 seconds costs nothing, and
+    /// control does not stop. On a MacBook Pro the SMC would not hand over fans standing at 0 rpm, and the 5-minute
+    /// retry left a closed Mac to macOS for 24 minutes (agent, 2026-11-29).
     @Test func refusedTakeOverIsAskedAgainEveryThirtySeconds() async throws {
         let (core, fans, _) = try await enabled()
         fans.refuseTakeOver()
         try await core.setFanPolicy(curve, now: at(0))
         await ticks(core, from: 3, to: 87)
         let status = await core.coolingStatus()
-        #expect(status.control == .stopped)
+        #expect(status.control == .retrying)
         #expect(status.problem?.contains("macOS did not hand over fan 1") == true)
         fans.refuseTakeOver(false)
         await ticks(core, from: 90, to: 117)

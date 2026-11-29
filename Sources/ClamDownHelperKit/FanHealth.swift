@@ -5,10 +5,11 @@ import ClamDownShared
 /// A fault ends control (the caller runs the fans at full speed or hands them to macOS) and the helper tries again
 /// after `retryAfter`.
 /// `faultsToStop` faults in a row mean stopped: the helper then tries only every `stoppedRetryEvery`, and
-/// returns to controlling once a try has held for `holdToRecover`. A take-over macOS refused is tried again every
-/// `retryAfter` even when stopped: macOS has the fans meanwhile anyway, and on a MacBook Pro whose fans stood at
-/// 0 rpm the 5-minute retry left a closed Mac to macOS for 24 minutes (agent, 2026-11-29). The count of faults goes back to zero only
-/// after `quietReset` of control without a fault, so a fan that takes the write and lags again still counts.
+/// returns to controlling once a try has held for `holdToRecover`. A take-over macOS refused is not counted toward
+/// stopping and is tried again every `retryAfter`, without end and even when stopped: macOS has the fans meanwhile
+/// anyway, and on a MacBook Pro whose fans stood at 0 rpm the 5-minute retry left a closed Mac to macOS for
+/// 24 minutes (agent, 2026-11-29). The count of faults goes back to zero only after `quietReset` of control without
+/// a fault, so a fan that takes the write and lags again still counts.
 ///
 /// Times come from `SuspendingClock`, which stands still while the Mac sleeps: a gap only means ticks were
 /// missed, and the next tick acts once.
@@ -49,7 +50,7 @@ public struct FanHealth: Sendable {
 
     /// Control failed because of `reason`. `refusedByMacOS`: macOS would not hand a fan over.
     public mutating func fault(_ reason: String, refusedByMacOS: Bool = false, now: SuspendingClock.Instant) {
-        faults += 1
+        if !refusedByMacOS { faults += 1 }
         self.reason = reason
         lastFault = now
         lastFaultRefused = refusedByMacOS
