@@ -152,6 +152,17 @@ import ClamDownShared
         #expect(fake.writtenKeys == ["F0Md", "F1Md", "Ftst"])
     }
 
+    /// The device-check write reaches only the fan-control keys, so a typo in a probe cannot write any other SMC key.
+    @Test func deviceCheckWritesOnlyFanControlKeys() throws {
+        let fake = smc()
+        let fans = hardware(fake)
+        #expect(throws: FanHardwareError.notAFanControlKey("TB0T")) { try fans.writeFanKey("TB0T", value: 1) }
+        #expect(throws: FanHardwareError.notAFanControlKey("F0Mx")) { try fans.writeFanKey("F0Mx", value: 1) }
+        #expect(fake.writes.isEmpty)
+        try fans.writeFanKey("F0Tg", value: 1500)
+        #expect(fake.writes == [FakeSMC.Write(key: "F0Tg", bytes: target(1500))])
+    }
+
     @Test func releaseOnAMacWithoutTheKeysWritesNothing() throws {
         let intel = FakeSMC([("FNum", .byte(1)), ("F0Ac", .float(1800)), ("F0Mn", .float(1200)), ("F0Mx", .float(6000))])
         try hardware(intel).releaseFans()

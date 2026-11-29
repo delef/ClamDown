@@ -2,6 +2,7 @@
 //
 //   sudo .build/debug/ClamDownFanProbe step
 //   sudo .build/debug/ClamDownFanProbe ftst
+//   sudo .build/debug/ClamDownFanProbe takeStopped
 //   sudo .build/debug/ClamDownFanProbe load <minutes>
 //   sudo .build/debug/ClamDownFanProbe fullLoad <minutes>
 //        .build/debug/ClamDownFanProbe thermal [minutes]     (with or without sudo)
@@ -26,6 +27,9 @@ private let usage = """
       ftst                Ftst = 1 and no fan set to manual, for 30 s, then back to macOS. Root. Run a load meanwhile.
                           Stops early when the CPU gets hot, as step does.
                           CSV: seconds,average,hottest,actual0[,actual1...],md0[,md1...],ftst every second.
+      takeStopped         asks macOS for fans that stand at 0 rpm in four ways, each from stopped fans macOS has,
+                          and back to macOS after each. Root. Run it at idle, lid open, ClamDown's Fan Control off.
+                          CSV: way,fan,rpmBefore,taken,seconds,smcAnswers,rpmAfter per fan and way.
       load <minutes>      CSV: seconds,average,hottest,thermalLevel every second. Fans untouched. Root.
       fullLoad <minutes>  as load, with the fans held at maximum; back to macOS at the end. Root.
       thermal [minutes]   CSV: seconds,uid,thermalLevel every second, 5 minutes by default. Root not needed.
@@ -42,6 +46,7 @@ private let stepHotLimit = 95.0
 private enum Command {
     case step
     case ftst
+    case takeStopped
     case load(seconds: Int)
     case fullLoad(seconds: Int)
     case thermal(seconds: Int)
@@ -57,6 +62,7 @@ private enum Command {
         switch arguments {
         case ["step"]: self = .step
         case ["ftst"]: self = .ftst
+        case ["takeStopped"]: self = .takeStopped
         case ["release"]: self = .release
         case ["thermal"]: self = .thermal(seconds: 300)
         case let args where args.count == 2 && args[0] == "thermal":
@@ -137,6 +143,25 @@ private final class FanGuard: @unchecked Sendable {
             // Marked before the write, like `set`: `release` then clears the flag on every way out.
             held = true
             try hardware.setTestFlagOnly()
+        }
+    }
+
+    /// One raw write of a fan key; marked held first, like `set`. The lock is held only for the write, so a signal
+    /// never waits for a whole try.
+    func writeKey(_ key: String, value: Double) throws {
+        try lock.withLock {
+            guard !stopping else { throw ProbeError.stopping }
+            held = true
+            try hardware.writeFanKey(key, value: value)
+        }
+    }
+
+    /// Hands the fans back between tries; the probe goes on.
+    func handBack() throws {
+        try lock.withLock {
+            guard !stopping else { throw ProbeError.stopping }
+            try hardware.releaseFans()
+            held = false
         }
     }
 
@@ -247,6 +272,90 @@ private func ftst(_ hardware: SMCFanHardware, _ fans: FanGuard) throws {
         if let celsius = now.hottestCPUTemperature ?? now.cpuTemperature, celsius >= stepHotLimit {
             throw ProbeError.tooHot(celsius)
         }
+    }
+}
+
+/// A way of asking macOS for a fan, for `takeStopped`.
+private enum TakeOverWay: String, CaseIterable {
+    /// What the helper does: `Ftst` = 1, then `F<n>Md` = 1 every 0.2 s for 5 s.
+    case modeNow
+    /// `Ftst` = 1, the fan's minimum as its target, then `F<n>Md` = 1 for 10 s.
+    case targetFirst
+    /// As `modeNow`, for 20 s.
+    case modeLong
+    /// `F<n>Md` = 1 for 5 s without `Ftst`.
+    case noTestFlag
+
+    var limit: Duration {
+        switch self {
+        case .modeNow, .noTestFlag: .seconds(5)
+        case .targetFirst: .seconds(10)
+        case .modeLong: .seconds(20)
+        }
+    }
+}
+
+/// Waits up to `seconds` for every fan to stand still, stopping early when the CPU is hot. Returns the last reading.
+private func waitForStoppedFans(_ hardware: SMCFanHardware, count: Int, seconds: Int) throws -> HardwareReading {
+    var reading = try read(hardware, expectingFans: count)
+    for _ in 0..<seconds where reading.fans.contains(where: { $0.rpm > 0 }) {
+        Thread.sleep(forTimeInterval: 1)
+        reading = try read(hardware, expectingFans: count)
+        if let celsius = reading.hottestCPUTemperature ?? reading.cpuTemperature, celsius >= stepHotLimit {
+            throw ProbeError.tooHot(celsius)
+        }
+    }
+    return reading
+}
+
+/// How to take fans that stand at 0 rpm. On a MacBook Pro the SMC refused `F0Md` = 1 (result 0x82) for stopped
+/// fans, 7 times out of 7, and took spinning ones every time (2026-11-29). Each way starts from stopped fans macOS
+/// has, asks for every fan in turn, and records whether and when each came over and what the SMC answered; a fan
+/// that came over gets its minimum for 5 s, to see whether it then turns. Back to macOS after each way.
+private func takeStopped(_ hardware: SMCFanHardware, _ fans: FanGuard) throws {
+    let count = try firstReading(hardware).fans.count
+    let clock = ContinuousClock()
+    emit("way,fan,rpmBefore,taken,seconds,smcAnswers,rpmAfter")
+    for way in TakeOverWay.allCases {
+        try fans.handBack()
+        let before = try waitForStoppedFans(hardware, count: count, seconds: 60)
+        if before.fans.contains(where: { $0.rpm > 0 }) {
+            note("\(way.rawValue): the fans still turn (\(fanSummary(before))), so this way says nothing about stopped fans.")
+        }
+        note("\(way.rawValue): asking for \(count) fans, up to \(way.limit) each.")
+        if way != .noTestFlag { try fans.writeKey("Ftst", value: 1) }
+        var results: [(taken: Bool, seconds: Double, answers: [String])] = []
+        for index in 0..<count {
+            if way == .targetFirst { try fans.writeKey("F\(index)Tg", value: before.fans[index].minimum) }
+            let start = clock.now
+            var answers: [String] = []
+            var taken = false
+            while !taken, clock.now - start < way.limit {
+                do {
+                    try fans.writeKey("F\(index)Md", value: 1)
+                } catch ProbeError.stopping {
+                    throw ProbeError.stopping
+                } catch {
+                    if !answers.contains("\(error)") { answers.append("\(error)") }
+                }
+                taken = hardware.controlModes().fanModes[index] == 1
+                if !taken { Thread.sleep(forTimeInterval: 0.2) }
+            }
+            let elapsed = clock.now - start
+            results.append((taken, Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18,
+                            answers))
+        }
+        for (index, result) in results.enumerated() where result.taken {
+            try fans.writeKey("F\(index)Tg", value: before.fans[index].minimum)
+        }
+        if results.contains(where: \.taken) { Thread.sleep(forTimeInterval: 5) }
+        let after = try read(hardware, expectingFans: count)
+        for (index, result) in results.enumerated() {
+            let answers = result.answers.joined(separator: " | ").replacingOccurrences(of: ",", with: ";")
+            emit([way.rawValue, "\(index)", format(before.fans[index].rpm, 0), result.taken ? "1" : "0",
+                  format(result.seconds, 1), answers, format(after.fans[index].rpm, 0)].joined(separator: ","))
+        }
+        note("\(way.rawValue): \(results.filter(\.taken).count) of \(count) fans came over; fans now \(fanSummary(after)).")
     }
 }
 
@@ -401,6 +510,7 @@ private func run() -> Never {
     var takesFans = false
     if case .step = command { takesFans = true }
     if case .ftst = command { takesFans = true }
+    if case .takeStopped = command { takesFans = true }
     if case .fullLoad = command { takesFans = true }
     if takesFans {
         guard hardware.supportsControl else {
@@ -441,6 +551,7 @@ private func run() -> Never {
             switch command {
             case .step: try step(hardware, fans)
             case .ftst: try ftst(hardware, fans)
+            case .takeStopped: try takeStopped(hardware, fans)
             case .load(let seconds): try load(seconds, hardware, holdingAtMaximum: nil)
             case .fullLoad(let seconds): try load(seconds, hardware, holdingAtMaximum: fans)
             case .thermal, .sensors, .keys, .release: break

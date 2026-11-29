@@ -41,12 +41,15 @@ public enum FanHardwareError: Error, Equatable, CustomStringConvertible {
     case notReleasedBySystem(fan: Int)
     /// A target list that does not cover every fan: taking the others would leave one with no target.
     case wrongFanCount(expected: Int, got: Int)
+    /// A device check asked to write a key that is not `Ftst`, `F<n>Md` or `F<n>Tg`.
+    case notAFanControlKey(String)
 
     public var description: String {
         switch self {
         case .unsupported: "This Mac does not allow manual fan control."
         case .notReleasedBySystem(let fan): "macOS did not hand over fan \(fan + 1)."
         case .wrongFanCount(let expected, let got): "Expected targets for \(expected) fans, got \(got)."
+        case .notAFanControlKey(let key): "\(key) is not a fan control key."
         }
     }
 }
@@ -194,6 +197,17 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
     public func setTestFlagOnly() throws {
         guard supportsControl else { throw FanHardwareError.unsupported }
         try lock.withLock { try smc.write("Ftst", bytes: [1]) }
+    }
+
+    /// Writes one fan-control key as it is: `Ftst`, `F<n>Md` or `F<n>Tg`, the target as rpm. For device checks of
+    /// how macOS hands a fan over; the helper does not use it. `releaseFans()` undoes it.
+    public func writeFanKey(_ key: String, value: Double) throws {
+        guard supportsControl else { throw FanHardwareError.unsupported }
+        let isTarget = key.hasPrefix("F") && key.hasSuffix("Tg")
+        guard key == "Ftst" || (key.hasPrefix("F") && key.hasSuffix("Md")) || isTarget else {
+            throw FanHardwareError.notAFanControlKey(key)
+        }
+        try lock.withLock { try smc.write(key, bytes: isTarget ? Self.floatBytes(value) : [UInt8(value)]) }
     }
 
     /// Tries even when control reads as unsupported: that reading can change between helper starts, and a take-over
