@@ -208,9 +208,10 @@ import ClamDownShared
         #expect(fans.targets == [[5000], [4850], [4700]])
     }
 
-    @Test func lostTemperatureHandsTheFansBack() async throws {
-        let (core, fans, _) = try await enabled()
-        try await core.setFanPolicy(curve)
+    /// With the lid open macOS keeps the fans quiet while the Mac is in use, so a fault hands them back to it.
+    @Test func lostTemperatureWithTheLidOpenHandsTheFansBack() async throws {
+        let (core, fans, _) = try await enabled(fans: FakeFans(lidClosed: false))
+        try await core.setFanPolicy(lidOpenCurve)
         fans.set(temperature: nil)
         await core.updateFans()
         #expect(!fans.isHeld)
@@ -225,8 +226,9 @@ import ClamDownShared
         #expect(fans.isHeld)
         fans.set(temperature: nil)
         await core.updateFans()
-        #expect(!fans.isHeld)
-        #expect(await core.coolingStatus().problem == "Cannot read the CPU temperature.")
+        let status = await core.coolingStatus()
+        #expect(status.control == .retrying)
+        #expect(status.problem == "Cannot read the CPU temperature.")
     }
 
     /// A failed pmset step keeps the mode on, so without the stop a tick before exit would take the fans again.
@@ -706,6 +708,20 @@ import ClamDownShared
         return rig
     }
 
+    private var lidOpenCurve: FanPolicy {
+        var policy = curve
+        policy.onlyWhenLidClosed = false
+        return policy
+    }
+
+    /// Always with the lid open, where a fault hands the fans back to macOS.
+    private func enabledWithTheLidOpen(_ fans: FakeFans, follows: Bool = true) async throws -> (HelperCore, FakeFans, FakeStore) {
+        fans.set(lidClosed: false)
+        let rig = try await enabled(fans, follows: follows)
+        try await rig.0.setFanPolicy(lidOpenCurve, now: at(0))
+        return rig
+    }
+
     private func ticks(_ core: HelperCore, from: Int, to: Int) async {
         for second in stride(from: from, through: to, by: 3) { await core.updateFans(now: at(second)) }
     }
@@ -813,8 +829,9 @@ import ClamDownShared
         #expect(fans.isHeld)
         #expect(await core.coolingStatus().control == .controlling)
         await core.updateFans(now: at(18))
-        #expect(!fans.isHeld)
-        #expect(store.saved?.fansManual == nil)
+        #expect(fans.isHeld)  // at full speed: the lid is closed
+        #expect(store.saved?.fansManual == true)
+        #expect(fans.heldWrites == [[5000]])
         #expect(fans.targets.count == 6)
         let status = await core.coolingStatus()
         #expect(status.control == .retrying)
@@ -867,8 +884,8 @@ import ClamDownShared
     /// A fan that reads 0 rpm while it should turn is a fault, but one every retry at most, never one per tick.
     @Test func fanReadingZeroDoesNotStormFaults() async throws {
         let fans = FakeFans(temperature: 80, fans: [FanReading(rpm: 0, minimum: 1000, maximum: 5000)])
-        let (core, _, _) = try await enabled(fans, follows: false)
-        try await core.setFanPolicy(curve, now: at(0))
+        // With the lid open each fault is a hand-back, so the hand-backs count the faults.
+        let (core, _, _) = try await enabledWithTheLidOpen(fans, follows: false)
         await ticks(core, from: 3, to: 120)
         // Writes at 0, 48 and 96; each lags from the next reading for 15 seconds, then waits 30; the third fault stops.
         #expect(fans.releaseCount == 3)
@@ -931,9 +948,77 @@ import ClamDownShared
         #expect(await core.coolingStatus().control == .stopped)
     }
 
-    @Test func lostTemperatureIsAFault() async throws {
+    /// macOS keeps a closed MacBook's fans too slow, so with the lid closed a fault keeps every fan at full speed
+    /// until the retry, instead of handing them to macOS.
+    @Test func faultWithTheLidClosedKeepsTheFansAtFullSpeed() async throws {
+        let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)
+        let second = FanReading(rpm: 1200, minimum: 1200, maximum: 6000, index: 1)
+        let (core, fans, store) = try await enabled(FakeFans(fans: [first, second]))
+        try await core.setFanPolicy(curve, now: at(0))
+        fans.set(temperature: nil)
+        await core.updateFans(now: at(3))
+        #expect(fans.releaseCount == 0)
+        #expect(fans.heldWrites == [[5000, 6000]])
+        #expect(store.saved?.fansManual == true)
+        var status = await core.coolingStatus()
+        #expect(status.control == .retrying)
+        #expect(status.problem == "Cannot read the temperature sensors.")
+        #expect(status.fansAtFullSpeed)
+        fans.set(temperature: 70)
+        await core.updateFans(now: at(6))  // waits for the retry, still at full speed
+        #expect(fans.heldWrites.count == 2)
+        #expect(fans.targets.count == 1)
+        await core.updateFans(now: at(33))
+        #expect(fans.targets.count == 2)
+        #expect(fans.releaseCount == 0)
+        status = await core.coolingStatus()
+        #expect(status.control == .controlling)
+        #expect(!status.fansAtFullSpeed)
+    }
+
+    /// Full speed needs every fan: `Ftst` = 1 with a fan macOS has back could leave that fan driven by no one.
+    @Test func faultWithTheLidClosedHandsBackWhenMacOSHasAFan() async throws {
+        let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)
+        let second = FanReading(rpm: 1200, minimum: 1200, maximum: 6000, index: 1)
+        let (core, fans, store) = try await enabled(FakeFans(fans: [first, second]))
+        try await core.setFanPolicy(curve, now: at(0))
+        fans.set(manual: false, fan: 1)
+        fans.set(temperature: nil)
+        await core.updateFans(now: at(3))
+        #expect(!fans.isHeld)
+        #expect(store.saved?.fansManual == nil)
+        #expect(await !core.coolingStatus().fansAtFullSpeed)
+    }
+
+    /// Sensors that cannot be read at all leave the lid unknown; the last reading's closed lid still counts.
+    @Test func unreadableSensorsWithTheLidClosedKeepTheFansAtFullSpeed() async throws {
         let (core, fans, _) = try await enabled()
         try await core.setFanPolicy(curve, now: at(0))
+        fans.failRead()
+        await core.updateFans(now: at(3))
+        #expect(fans.isHeld)
+        #expect(fans.heldWrites == [[5000]])
+        let status = await core.coolingStatus()
+        #expect(status.problem?.hasPrefix("Could not read the sensors") == true)
+        #expect(status.fansAtFullSpeed)
+        await core.updateFans(now: at(6))  // the retry waits, and the fans stay at full speed
+        #expect(fans.isHeld)
+        #expect(fans.heldWrites == [[5000], [5000]])
+    }
+
+    /// A fan that stops reporting its range would make "full speed" 0 rpm: the last good maxima stand in.
+    @Test func brokenRangeWithTheLidClosedRunsTheLastKnownMaximum() async throws {
+        let (core, fans, _) = try await enabled()
+        try await core.setFanPolicy(curve, now: at(0))
+        fans.set(fans: [FanReading(rpm: 1300, minimum: 1000, maximum: 0)])
+        await core.updateFans(now: at(3))
+        #expect(fans.isHeld)
+        #expect(fans.heldWrites == [[5000]])
+        #expect(await core.coolingStatus().problem == "Fan 1 reports no usable speed range.")
+    }
+
+    @Test func lostTemperatureWithTheLidOpenIsAFault() async throws {
+        let (core, fans, _) = try await enabledWithTheLidOpen(FakeFans())
         fans.set(temperature: nil)
         await core.updateFans(now: at(3))
         #expect(!fans.isHeld)
@@ -944,6 +1029,22 @@ import ClamDownShared
         await core.updateFans(now: at(6))
         #expect(!fans.isHeld)  // waits for the retry
         await core.updateFans(now: at(33))
+        #expect(fans.isHeld)
+    }
+
+    /// Until macOS hands a fan over it has them all anyway, so asking again every 30 seconds costs nothing, and
+    /// control does not stop. On a MacBook Pro the SMC would not hand over fans standing at 0 rpm, and the 5-minute
+    /// retry left a closed Mac to macOS for 24 minutes (agent, 2026-11-29).
+    @Test func refusedTakeOverIsAskedAgainEveryThirtySeconds() async throws {
+        let (core, fans, _) = try await enabled()
+        fans.refuseTakeOver()
+        try await core.setFanPolicy(curve, now: at(0))
+        await ticks(core, from: 3, to: 87)
+        let status = await core.coolingStatus()
+        #expect(status.control == .retrying)
+        #expect(status.problem?.contains("macOS did not hand over fan 1") == true)
+        fans.refuseTakeOver(false)
+        await ticks(core, from: 90, to: 117)
         #expect(fans.isHeld)
     }
 
@@ -958,13 +1059,13 @@ import ClamDownShared
         fans.set(fans: [second])
         await core.updateFans(now: at(3))
         #expect(fans.targets.count == 1)
-        #expect(!fans.isHeld)
-        #expect(store.saved?.fansManual == nil)
+        #expect(fans.heldWrites == [[5000, 6000]])  // the last known maxima, each on its own fan
+        #expect(store.saved?.fansManual == true)
         #expect(await core.coolingStatus().control == .retrying)
-        // Back to both fans: the retry takes them again.
+        // Back to both fans: the retry follows the curve again.
         fans.set(fans: [first, second])
         await core.updateFans(now: at(33))
-        #expect(fans.targets.last == [3000, 3600])
+        #expect(fans.targets.count == 2)
     }
 
     @Test func droppedLastFanIsAFault() async throws {
@@ -976,7 +1077,7 @@ import ClamDownShared
         fans.set(fans: [first])
         await core.updateFans(now: at(3))
         #expect(fans.targets.count == 1)
-        #expect(!fans.isHeld)
+        #expect(fans.heldWrites == [[5000, 6000]])
     }
 
     @Test func fanOutOfPlaceIsNeverWritten() async throws {
@@ -1019,8 +1120,7 @@ import ClamDownShared
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)
         let second = FanReading(rpm: 1200, minimum: 1200, maximum: 6000, index: 1)
         let fans = FakeFans(fans: [first, second])
-        let (core, _, store) = try await enabled(fans)
-        try await core.setFanPolicy(curve, now: at(0))
+        let (core, _, store) = try await enabledWithTheLidOpen(fans)
         #expect(fans.targets == [[3000, 3600]])
         fans.failRelease()
         fans.set(temperature: nil)
@@ -1057,8 +1157,7 @@ import ClamDownShared
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)
         let second = FanReading(rpm: 1200, minimum: 1200, maximum: 6000, index: 1)
         let fans = FakeFans(fans: [first, second])
-        let (core, _, _) = try await enabled(fans)
-        try await core.setFanPolicy(curve, now: at(0))
+        let (core, _, _) = try await enabledWithTheLidOpen(fans)
         let takeOvers = fans.takeOverCount
         fans.failRelease()
         fans.set(manual: false, fan: 1)  // macOS has fan 2 back
@@ -1074,10 +1173,10 @@ import ClamDownShared
     /// at full speed, so the user is told that macOS has the fans, not that they run at full speed.
     @Test func failedReleaseWithNoFanTakenDoesNotClaimFullSpeed() async throws {
         let (core, fans, _) = try await enabled()
-        fans.failSet()
+        fans.refuseTakeOver()
         fans.failRelease()
         try await core.setFanPolicy(curve, now: at(0))
-        #expect(fans.heldWrites == [[nil]])
+        #expect(fans.heldWrites.allSatisfy { $0 == [nil] })
         let status = await core.coolingStatus()
         #expect(status.problem?.hasPrefix("Could not hand the fans back to macOS") == true)
         #expect(!status.fansAtFullSpeed)
@@ -1103,8 +1202,7 @@ import ClamDownShared
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)
         let second = FanReading(rpm: 1200, minimum: 1200, maximum: 6000, index: 1)
         let fans = FakeFans(fans: [first, second])
-        let (core, _, _) = try await enabled(fans)
-        try await core.setFanPolicy(curve, now: at(0))
+        let (core, _, _) = try await enabledWithTheLidOpen(fans)
         fans.failRelease()
         fans.set(fans: [first])
         await core.updateFans(now: at(3))
