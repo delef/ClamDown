@@ -111,10 +111,12 @@ import ClamDownShared
         #expect(!fake.writtenKeys.contains("F0Tg"))
     }
 
-    @Test func ifHeldSkipsFansMacOSHas() throws {
+    /// The helper holds the fans at full speed only when this count covers every fan.
+    @Test func ifHeldSkipsFansMacOSHasAndCountsTheRest() throws {
         let fake = smc(fanModes: [0, 1])
-        try hardware(fake).setTargetsIfHeld([2500, 3000])
+        #expect(try hardware(fake).setTargetsIfHeld([2500, 3000]) == 1)
         #expect(fake.writtenKeys == ["F1Tg"])
+        #expect(try hardware(smc(fanModes: [1, 1])).setTargetsIfHeld([2500, 3000]) == 2)
     }
 
     @Test func releaseHandsEveryFanBackThenClearsTheTestFlag() throws {
@@ -158,9 +160,12 @@ import ClamDownShared
         let fans = hardware(fake)
         #expect(throws: FanHardwareError.notAFanControlKey("TB0T")) { try fans.writeFanKey("TB0T", value: 1) }
         #expect(throws: FanHardwareError.notAFanControlKey("F0Mx")) { try fans.writeFanKey("F0Mx", value: 1) }
+        #expect(throws: FanHardwareError.notAFanControlKey("FxMd")) { try fans.writeFanKey("FxMd", value: 1) }
+        #expect(throws: FanHardwareError.notAByte(key: "F0Md", value: -1)) { try fans.writeFanKey("F0Md", value: -1) }
         #expect(fake.writes.isEmpty)
         try fans.writeFanKey("F0Tg", value: 1500)
-        #expect(fake.writes == [FakeSMC.Write(key: "F0Tg", bytes: target(1500))])
+        try fans.writeFanKey("F1Md", value: 1)
+        #expect(fake.writes == [FakeSMC.Write(key: "F0Tg", bytes: target(1500)), FakeSMC.Write(key: "F1Md", bytes: [1])])
     }
 
     @Test func releaseOnAMacWithoutTheKeysWritesNothing() throws {

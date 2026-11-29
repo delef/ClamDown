@@ -1001,6 +1001,20 @@ import ClamDownShared
         let status = await core.coolingStatus()
         #expect(status.problem?.hasPrefix("Could not read the sensors") == true)
         #expect(status.fansAtFullSpeed)
+        await core.updateFans(now: at(6))  // the retry waits, and the fans stay at full speed
+        #expect(fans.isHeld)
+        #expect(fans.heldWrites == [[5000], [5000]])
+    }
+
+    /// A fan that stops reporting its range would make "full speed" 0 rpm: the last good maxima stand in.
+    @Test func brokenRangeWithTheLidClosedRunsTheLastKnownMaximum() async throws {
+        let (core, fans, _) = try await enabled()
+        try await core.setFanPolicy(curve, now: at(0))
+        fans.set(fans: [FanReading(rpm: 1300, minimum: 1000, maximum: 0)])
+        await core.updateFans(now: at(3))
+        #expect(fans.isHeld)
+        #expect(fans.heldWrites == [[5000]])
+        #expect(await core.coolingStatus().problem == "Fan 1 reports no usable speed range.")
     }
 
     @Test func lostTemperatureWithTheLidOpenIsAFault() async throws {
