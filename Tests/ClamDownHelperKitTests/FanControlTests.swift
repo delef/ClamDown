@@ -1182,6 +1182,21 @@ import ClamDownShared
         #expect(!status.fansAtFullSpeed)
     }
 
+    /// While the hand-back keeps failing, a full-speed write that starts failing too ends the claim of full speed.
+    @Test func failedFullSpeedWriteEndsTheClaimOfFullSpeed() async throws {
+        let (core, fans, _) = try await enabled()
+        try await core.setFanPolicy(curve, now: at(0))
+        fans.failRelease()
+        fans.set(temperature: nil)
+        await core.updateFans(now: at(3))
+        #expect(await core.coolingStatus().fansAtFullSpeed)
+        fans.failHeldSet()
+        await core.updateFans(now: at(6))
+        let status = await core.coolingStatus()
+        #expect(status.problem?.hasPrefix("Could not hand the fans back to macOS") == true)
+        #expect(!status.fansAtFullSpeed)
+    }
+
     /// A fan that drops out of the reading keeps the maximum it was last read with.
     @Test func failedReleaseUsesTheLastKnownMaximum() async throws {
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)

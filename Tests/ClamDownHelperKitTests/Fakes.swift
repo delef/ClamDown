@@ -207,6 +207,7 @@ final class FakeFans: FanHardware, @unchecked Sendable {
     private var readFails = false
     private var refusesTakeOver = false
     private var refusedFan: Int?
+    private var heldSetFails = false
     private var held = false
     private var follows = false
     /// Each fan's manual mode, as `F<n>Md` would say.
@@ -265,6 +266,7 @@ final class FakeFans: FanHardware, @unchecked Sendable {
             refusedFan = fan
         }
     }
+    func failHeldSet(_ fails: Bool = true) { lock.withLock { heldSetFails = fails } }
 
     func read() throws -> HardwareReading {
         try lock.withLock {
@@ -292,7 +294,8 @@ final class FakeFans: FanHardware, @unchecked Sendable {
 
     func setTargetsIfHeld(_ rpms: [Double]) throws -> Int {
         log?.append("set targets if held")
-        return lock.withLock {
+        return try lock.withLock {
+            if heldSetFails { throw FakeFailure() }
             let written = rpms.enumerated().map { index, rpm in index < manual.count && manual[index] ? rpm : nil }
             heldCalls.append(written)
             return written.compactMap { $0 }.count
