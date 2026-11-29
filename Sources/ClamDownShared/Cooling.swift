@@ -90,15 +90,16 @@ public struct CoolingStatus: Codable, Equatable, Sendable {
     /// half a minute (or their hottest sensor averaged over a minute on a Mac without confirmed zones), the other
     /// groups as read. An older helper, and the app reading the sensors itself, send each group's hottest sensor.
     public var groupTemperatures: [SensorGroup: Double]
-    /// True while handing the fans back to macOS fails: the helper still holds them and runs them at full speed
-    /// until the hand-back works. An older helper does not send it.
-    public var handBackFailed: Bool
+    /// True while handing the fans back to macOS fails and the helper runs a fan it still holds at full speed until
+    /// the hand-back works. False when no fan is in manual mode, as after a take-over macOS refused: macOS drives
+    /// them then. An older helper does not send it, and one up to 0.2.1 sends it for any failed hand-back.
+    public var fansAtFullSpeed: Bool
 
     public init(cpuTemperature: Double?, hottestCPUTemperature: Double? = nil, fans: [FanReading], isControlling: Bool,
                 problem: String?, override: FanOverride? = nil, control: FanControlState = .idle,
                 systemThermalLevel: ThermalLevel? = nil, hottestTemperature: Double? = nil,
                 hottestGroup: SensorGroup? = nil, groupTemperatures: [SensorGroup: Double] = [:],
-                handBackFailed: Bool = false) {
+                fansAtFullSpeed: Bool = false) {
         self.cpuTemperature = cpuTemperature
         self.hottestCPUTemperature = hottestCPUTemperature
         self.fans = fans
@@ -110,12 +111,14 @@ public struct CoolingStatus: Codable, Equatable, Sendable {
         self.hottestTemperature = hottestTemperature
         self.hottestGroup = hottestGroup
         self.groupTemperatures = groupTemperatures
-        self.handBackFailed = handBackFailed
+        self.fansAtFullSpeed = fansAtFullSpeed
     }
 
     private enum CodingKeys: String, CodingKey {
         case cpuTemperature, hottestCPUTemperature, fans, isControlling, problem, override, control, systemThermalLevel
-        case hottestTemperature, hottestGroup, groupTemperatures, handBackFailed
+        case hottestTemperature, hottestGroup, groupTemperatures
+        /// The name older builds know it by.
+        case fansAtFullSpeed = "handBackFailed"
     }
 
     /// An older helper sends none of the newer fields, and a later one may send values this build does not know:
@@ -137,7 +140,7 @@ public struct CoolingStatus: Codable, Equatable, Sendable {
         groupTemperatures = Dictionary(uniqueKeysWithValues: (groups ?? [:]).compactMap { name, celsius in
             SensorGroup(rawValue: name).map { ($0, celsius) }
         })
-        handBackFailed = (try? container.decodeIfPresent(Bool.self, forKey: .handBackFailed)) ?? false
+        fansAtFullSpeed = (try? container.decodeIfPresent(Bool.self, forKey: .fansAtFullSpeed)) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -154,6 +157,6 @@ public struct CoolingStatus: Codable, Equatable, Sendable {
         try container.encodeIfPresent(hottestGroup, forKey: .hottestGroup)
         try container.encode(Dictionary(uniqueKeysWithValues: groupTemperatures.map { ($0.key.rawValue, $0.value) }),
                              forKey: .groupTemperatures)
-        try container.encode(handBackFailed, forKey: .handBackFailed)
+        try container.encode(fansAtFullSpeed, forKey: .fansAtFullSpeed)
     }
 }

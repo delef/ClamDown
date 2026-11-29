@@ -7,10 +7,10 @@ import Testing
     static let line = "ClamDown is not controlling the fans. macOS has them. Fan 2 does not reach the speed it was set to."
 
     static func status(_ control: FanControlState, holding: Bool = false, reason: String? = reason,
-                       handBackFailed: Bool = false) -> CoolingStatus {
+                       fansAtFullSpeed: Bool = false) -> CoolingStatus {
         CoolingStatus(cpuTemperature: 70, fans: [], isControlling: holding,
                       problem: control == .retrying || control == .stopped ? reason : nil, control: control,
-                      handBackFailed: handBackFailed)
+                      fansAtFullSpeed: fansAtFullSpeed)
     }
 
     @Test func stopShowsALineAndNotifiesOnce() {
@@ -136,7 +136,7 @@ import Testing
         var alert = FanAlert()
         let reason = "Could not hand the fans back to macOS: SMC call for Ftst failed."
         let line = "ClamDown is not controlling the fans. The fans run at full speed. \(reason)"
-        #expect(alert.update(Self.status(.stopped, holding: true, reason: reason, handBackFailed: true))
+        #expect(alert.update(Self.status(.stopped, holding: true, reason: reason, fansAtFullSpeed: true))
             == .show(line: line, notify: true))
         #expect(FanAlert.line(reason: nil, fansAtFullSpeed: true)
             == "ClamDown is not controlling the fans. The fans run at full speed.")

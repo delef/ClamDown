@@ -16,16 +16,19 @@ import ClamDownShared
         #expect(status.hottestTemperature == nil)
         #expect(status.hottestGroup == nil)
         #expect(status.groupTemperatures.isEmpty)
-        #expect(!status.handBackFailed)
+        #expect(!status.fansAtFullSpeed)
     }
 
     @Test func aFailedHandBackRoundTrips() throws {
         let status = CoolingStatus(cpuTemperature: 70, fans: [], isControlling: true,
                                    problem: "Could not hand the fans back to macOS: busy.", control: .stopped,
-                                   handBackFailed: true)
+                                   fansAtFullSpeed: true)
         let decoded = try JSONDecoder().decode(CoolingStatus.self, from: JSONEncoder().encode(status))
         #expect(decoded == status)
-        #expect(decoded.handBackFailed)
+        #expect(decoded.fansAtFullSpeed)
+        // An app or helper up to 0.2.1 knows the field by this name.
+        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(status)) as? [String: Any]
+        #expect(object?["handBackFailed"] as? Bool == true)
     }
 
     @Test func sensorGroupsRoundTrip() throws {

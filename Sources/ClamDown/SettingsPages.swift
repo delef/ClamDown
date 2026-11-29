@@ -388,7 +388,7 @@ struct CoolingPage: View {
         guard let status else { return nil }
         switch status.control {
         case .retrying:
-            let paused = status.handBackFailed
+            let paused = status.fansAtFullSpeed
                 ? String(localized: """
                     Fan control paused. ClamDown takes the fans again in a moment; they run at full speed until then.
                     """)
@@ -397,7 +397,7 @@ struct CoolingPage: View {
                     """)
             return FanAlert.sentence(from: status.problem).map { String.sentences(paused, $0) } ?? paused
         case .stopped:
-            return FanAlert.line(reason: status.problem, fansAtFullSpeed: status.handBackFailed)
+            return FanAlert.line(reason: status.problem, fansAtFullSpeed: status.fansAtFullSpeed)
         case .idle, .controlling:
             return nil
         }
