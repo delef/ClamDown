@@ -103,6 +103,8 @@ import ClamDownShared
         try fans.setTargets([2500, 3000])
         #expect(waited.take() <= .seconds(1))
         #expect(fans.controlModes().fanModes == [1, 1])
+        // Whether writing `Ftst` again starts the SMC's refusal over is not measured, so it is written once.
+        #expect(fake.writtenKeys.filter { $0 == "Ftst" }.count == 1)
         #expect(fake.writes.suffix(2) == [.init(key: "F0Tg", bytes: target(2500)), .init(key: "F1Tg", bytes: target(3000))])
     }
 
