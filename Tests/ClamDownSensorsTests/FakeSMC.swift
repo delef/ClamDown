@@ -16,8 +16,9 @@ final class FakeSMC: SMCAccess, @unchecked Sendable {
     var failingWrites: Set<String> = []
     /// Writes to these keys are accepted but change nothing, as when macOS keeps a fan.
     var ignoredWrites: Set<String> = []
-    /// This many fan-mode writes are refused (result 0x82) before the SMC takes one, as for fans at 0 rpm.
-    var refusedModeWrites = 0
+    /// For each fan-mode key, how many writes of 1 are refused (result 0x82) before the SMC takes one, as for fans
+    /// at 0 rpm. The real SMC refuses for a time; the fake counts tries.
+    var refusedModeWrites: [String: Int] = [:]
 
     init(_ values: [(String, SMCValue)]) {
         keys = values.map(\.0)
@@ -42,8 +43,8 @@ final class FakeSMC: SMCAccess, @unchecked Sendable {
     func write(_ key: String, bytes: [UInt8]) throws {
         guard let current = values[key] else { throw SMCError.keyMissing(key) }
         if failingWrites.contains(key) { throw SMCError.callFailed(key: key, kernReturn: -1, result: 0x84) }
-        if key.hasSuffix("Md"), bytes == [1], refusedModeWrites > 0 {
-            refusedModeWrites -= 1
+        if bytes == [1], let refusals = refusedModeWrites[key], refusals > 0 {
+            refusedModeWrites[key] = refusals - 1
             throw SMCError.callFailed(key: key, kernReturn: 0, result: 0x82)
         }
         writes.append(Write(key: key, bytes: bytes))

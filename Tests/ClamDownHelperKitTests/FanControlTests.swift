@@ -1048,6 +1048,20 @@ import ClamDownShared
         #expect(fans.isHeld)
     }
 
+    /// Fans at 0 rpm come over only after seconds of asking, spread over ticks so the app's requests do not wait
+    /// behind one. Until then macOS drives them; that is no fault, so nothing is handed back and no retry wait starts.
+    @Test func delayedHandOverIsTakenOnALaterTick() async throws {
+        let (core, fans, _) = try await enabled()
+        fans.delayTakeOver(calls: 2)
+        try await core.setFanPolicy(curve, now: at(0))
+        await core.updateFans(now: at(3))
+        #expect(!fans.isHeld)
+        #expect(await core.coolingStatus().control == .controlling)
+        await core.updateFans(now: at(6))
+        #expect(fans.isHeld)
+        #expect(fans.releaseCount == 0)
+    }
+
     /// A fan whose keys fail to read drops out of the reading; its neighbour's target must never land on it.
     @Test func droppedFanIsAFault() async throws {
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)

@@ -127,7 +127,14 @@ private final class FanGuard: @unchecked Sendable {
 
     init(_ hardware: SMCFanHardware) { self.hardware = hardware }
 
+    /// Asks again every second while macOS has not handed the fans over yet; `setTargets` ends that wait by itself.
     func set(_ rpms: [Double]) throws {
+        while true {
+            do { return try setOnce(rpms) } catch FanHardwareError.handOverPending { Thread.sleep(forTimeInterval: 1) }
+        }
+    }
+
+    private func setOnce(_ rpms: [Double]) throws {
         try lock.withLock {
             guard !stopping else { throw ProbeError.stopping }
             // Marked before the write: a write that fails halfway may already have taken a fan.

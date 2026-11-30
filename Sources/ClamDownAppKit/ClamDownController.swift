@@ -96,7 +96,7 @@ public final class ClamDownController: ObservableObject {
     /// start without ever answering it. A late request that still arrives is undone by the helper's own watchdog,
     /// which switches the mode off when no heartbeat follows.
     var helperAnswerLimit: Duration = .seconds(5)
-    /// A heartbeat can wait behind a fan take-over on the helper's actor (up to 5 seconds a fan), so it gets longer;
+    /// A heartbeat can wait behind a fan take-over on the helper's actor (about a second a tick), so it gets longer;
     /// too short a limit would read a busy helper as a lost one and end the mode.
     var heartbeatLimit: Duration = .seconds(30)
     /// A switch-off runs up to two pmset commands, each stopped by the helper after 10 seconds.

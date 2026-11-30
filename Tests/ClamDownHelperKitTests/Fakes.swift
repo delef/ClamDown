@@ -207,6 +207,7 @@ final class FakeFans: FanHardware, @unchecked Sendable {
     private var readFails = false
     private var refusesTakeOver = false
     private var refusedFan: Int?
+    private var pendingCalls = 0
     private var heldSetFails = false
     private var held = false
     private var follows = false
@@ -266,6 +267,8 @@ final class FakeFans: FanHardware, @unchecked Sendable {
             refusedFan = fan
         }
     }
+    /// The next `calls` take-overs throw `handOverPending`, as the SMC does for fans at 0 rpm.
+    func delayTakeOver(calls: Int) { lock.withLock { pendingCalls = calls } }
     func failHeldSet(_ fails: Bool = true) { lock.withLock { heldSetFails = fails } }
 
     func read() throws -> HardwareReading {
@@ -284,6 +287,10 @@ final class FakeFans: FanHardware, @unchecked Sendable {
             if setFails { throw FakeFailure() }
             if refusesTakeOver, let fan = manual.firstIndex(of: false) {
                 throw FanHardwareError.notReleasedBySystem(fan: refusedFan ?? fan)
+            }
+            if pendingCalls > 0, let fan = manual.firstIndex(of: false) {
+                pendingCalls -= 1
+                throw FanHardwareError.handOverPending(fan: fan)
             }
             takeOvers += manual.filter { !$0 }.count
             manual = Array(repeating: true, count: manual.count)
