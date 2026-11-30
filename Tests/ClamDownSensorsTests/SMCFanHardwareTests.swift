@@ -224,6 +224,30 @@ import ClamDownShared
     }
 }
 
+extension SMCFanHardwareTests {
+    /// A take-over that waited and then ended without one, by a hand-back or by finding every fan manual, leaves the
+    /// next take-over its whole 20 seconds.
+    @Test func aNewTakeOverGetsTheWholeWait() throws {
+        for endsBy in ["release", "fans found manual"] {
+            let fake = smc()
+            fake.refusedModeWrites = ["F0Md": 1000]
+            let clock = TestClock()
+            let fans = SMCFanHardware(smc: fake, pause: { _ in }, clock: { clock.now }, lidClosed: { true })
+            #expect(throws: FanHardwareError.handOverPending(fan: 0)) { try fans.setTargets([2500, 3000]) }
+            if endsBy == "release" {
+                try fans.releaseFans()
+            } else {
+                fake.values["F0Md"] = .byte(1)
+                fake.values["F1Md"] = .byte(1)
+                try fans.setTargets([2500, 3000])
+                fake.values["F0Md"] = .byte(0)
+            }
+            clock.advance(by: .seconds(60))
+            #expect(throws: FanHardwareError.handOverPending(fan: 0), "\(endsBy)") { try fans.setTargets([2500, 3000]) }
+        }
+    }
+}
+
 /// The pauses a take-over asked for, added up.
 private final class Waited: @unchecked Sendable {
     private let lock = NSLock()

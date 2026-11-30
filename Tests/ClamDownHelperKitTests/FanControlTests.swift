@@ -1062,6 +1062,22 @@ import ClamDownShared
         #expect(fans.releaseCount == 0)
     }
 
+    /// When macOS takes held fans back, as after sleep, and hands them over late, the old targets judge nothing:
+    /// fans macOS stopped meanwhile are no fan that fails to reach its speed.
+    @Test func delayedHandOverOfFansMacOSTookBackIsNoLag() async throws {
+        let (core, fans, _) = try await enabled()
+        try await core.setFanPolicy(curve, now: at(0))
+        #expect(fans.isHeld)
+        fans.followsTargets = false
+        fans.set(fans: [FanReading(rpm: 0, minimum: 1000, maximum: 5000)])
+        fans.set(manual: false, fan: 0)
+        fans.delayTakeOver(calls: 7)
+        await ticks(core, from: 3, to: 24)
+        #expect(fans.releaseCount == 0)
+        #expect(await core.coolingStatus().control == .controlling)
+        #expect(fans.takeOverCount == 2)
+    }
+
     /// A fan whose keys fail to read drops out of the reading; its neighbour's target must never land on it.
     @Test func droppedFanIsAFault() async throws {
         let first = FanReading(rpm: 1000, minimum: 1000, maximum: 5000, index: 0)

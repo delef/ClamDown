@@ -173,7 +173,8 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         try lock.withLock {
             // macOS can take a fan back, for example after sleep, so check the mode every time.
             let withMacOS = rpms.indices.filter { smc.read("F\($0)Md")?.number != 1 }
-            if !withMacOS.isEmpty { try takeOver(withMacOS) }
+            // A wait that ended without a take-over (every fan already manual) must not shorten the next one.
+            if withMacOS.isEmpty { refusedSince = nil } else { try takeOver(withMacOS) }
             for (index, rpm) in rpms.enumerated() {
                 try smc.write("F\(index)Tg", bytes: Self.floatBytes(rpm))
             }
@@ -258,8 +259,10 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
     /// requests wait behind for up to 5 seconds, so one call asks for at most `askingPerCall` and then throws
     /// `handOverPending`, and the next tick asks again (agent, 2026-11-30). The pauses are counted, so the SMC calls
     /// between them make a call a little longer.
+    /// `Ftst` is written only while it is not 1 yet: whether writing it again starts the SMC's refusal over is not
+    /// measured (agent, 2026-11-30).
     private func takeOver(_ fans: [Int]) throws {
-        try smc.write("Ftst", bytes: [1])
+        if smc.read("Ftst")?.number != 1 { try smc.write("Ftst", bytes: [1]) }
         var asked = Duration.zero
         for index in fans {
             guard let minimum = smc.read("F\(index)Mn")?.number else { throw SMCError.keyMissing("F\(index)Mn") }

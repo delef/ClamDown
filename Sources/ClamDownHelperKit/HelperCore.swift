@@ -589,8 +589,9 @@ public actor HelperCore {
             tick.targets = targets
             tick.outcome = .set
         } catch FanHardwareError.handOverPending {
-            // The SMC refuses fans at 0 rpm for seconds; the hardware gives up by itself when that lasts too long.
-            // Not a fault: the next tick asks again, and macOS drives the fans until then.
+            // The SMC refuses fans at 0 rpm for seconds; the hardware gives up by itself after 20 seconds. Not a
+            // fault: the next tick asks again. Until then a fan may have no one driving it (`Ftst` = 1 with the fan
+            // in automatic mode), as during the wait inside one call that this replaced.
             takeOverPending = true
             fanTargets = nil
             lagWatch = LagWatch()
@@ -740,7 +741,6 @@ public actor HelperCore {
         releaseEntry = nil
         heldFansAtFullSpeed = false
         fansHeld = false
-        takeOverPending = false
         fanTargets = nil
         lagWatch = LagWatch()
         noting(.storage, "record that macOS has the fans back") { try recordFansHeld(false) }
