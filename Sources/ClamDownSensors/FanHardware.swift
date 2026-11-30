@@ -93,19 +93,19 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
     private let zoneKeys: [(group: SensorGroup, key: String)]
     public let fanCount: Int
     public let supportsControl: Bool
-    /// How long to wait for macOS to hand over a fan after `Ftst` = 1.
+    /// How long to wait for macOS to hand over the fans after `Ftst` = 1, for all of them together.
     private let takeoverTimeout: Duration
     /// Waits between take-over attempts.
     private let pause: @Sendable (Duration) -> Void
     private let lidReader: @Sendable () -> Bool?
 
     /// Nil when the SMC cannot be opened.
-    public convenience init?(takeoverTimeout: Duration = .seconds(5)) {
+    public convenience init?(takeoverTimeout: Duration = .seconds(20)) {
         guard let smc = SMC() else { return nil }
         self.init(smc: smc, takeoverTimeout: takeoverTimeout)
     }
 
-    init(smc: any SMCAccess, takeoverTimeout: Duration = .seconds(5),
+    init(smc: any SMCAccess, takeoverTimeout: Duration = .seconds(20),
          pause: @escaping @Sendable (Duration) -> Void = { Thread.sleep(forTimeInterval: Double($0.components.seconds) + Double($0.components.attoseconds) / 1e18) },
          lidClosed: @escaping @Sendable () -> Bool? = SMCFanHardware.lidClosed) {
         self.smc = smc
@@ -161,9 +161,10 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         // with neither macOS nor ClamDown driving it.
         guard rpms.count == fanCount else { throw FanHardwareError.wrongFanCount(expected: fanCount, got: rpms.count) }
         try lock.withLock {
-            for (index, rpm) in rpms.enumerated() {
-                // macOS can take a fan back, for example after sleep, so check the mode every time.
-                if smc.read("F\(index)Md")?.number != 1 { try takeOver(fan: index) }
+            // macOS can take a fan back, for example after sleep, so check the mode every time.
+            let withMacOS = rpms.indices.filter { smc.read("F\($0)Md")?.number != 1 }
+            if !withMacOS.isEmpty { try takeOver(withMacOS, targets: rpms) }
+            for (index, rpm) in rpms.enumerated() where !withMacOS.contains(index) {
                 try smc.write("F\(index)Tg", bytes: Self.floatBytes(rpm))
             }
         }
@@ -238,15 +239,25 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         }
     }
 
-    private func takeOver(fan index: Int) throws {
+    /// Takes `fans` from macOS, each with its target written before its mode. On a MacBook Pro with its fans at
+    /// 0 rpm the SMC refused `F<n>Md` = 1 (result 0x82) after `Ftst` = 1 for 3.9 s with the target written first and
+    /// for 14.6 s without it, and for the whole of a 5 s wait without `Ftst`; once it took the first fan it took the
+    /// second at once (`ClamDownFanProbe takeStopped`, 2026-11-29). So every fan shares one wait: a wait per fan
+    /// would hold the helper's tick for most of the minute after which the helper exits (agent, 2026-11-29).
+    /// The wait counts the pauses, so the SMC calls between them make the real wait a little longer.
+    private func takeOver(_ fans: [Int], targets: [Double]) throws {
         try smc.write("Ftst", bytes: [1])
-        let deadline = ContinuousClock.now.advanced(by: takeoverTimeout)
-        repeat {
-            try? smc.write("F\(index)Md", bytes: [1])
-            if smc.read("F\(index)Md")?.number == 1 { return }
-            pause(.milliseconds(200))
-        } while ContinuousClock.now < deadline
-        throw FanHardwareError.notReleasedBySystem(fan: index)
+        var waited = Duration.zero
+        for index in fans {
+            try smc.write("F\(index)Tg", bytes: Self.floatBytes(targets[index]))
+            while true {
+                try? smc.write("F\(index)Md", bytes: [1])
+                if smc.read("F\(index)Md")?.number == 1 { break }
+                guard waited < takeoverTimeout else { throw FanHardwareError.notReleasedBySystem(fan: index) }
+                pause(.milliseconds(200))
+                waited += .milliseconds(200)
+            }
+        }
     }
 
     /// Apple Silicon reports CPU core temperatures under `Tp*` (performance) and `Te*` (efficiency) as floats.

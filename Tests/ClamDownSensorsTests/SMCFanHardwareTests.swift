@@ -76,12 +76,25 @@ import ClamDownShared
         #expect(try hardware(partial).read().fans.map(\.index) == [1])
     }
 
-    @Test func takingOverSetsTestFlagThenModeThenTarget() throws {
+    @Test func takingOverSetsTestFlagThenTargetThenMode() throws {
         let fake = smc()
         try hardware(fake).setTargets([2500, 3000])
-        #expect(fake.writtenKeys == ["Ftst", "F0Md", "F0Tg", "Ftst", "F1Md", "F1Tg"])
-        #expect(fake.writes[0].bytes == [1] && fake.writes[1].bytes == [1])
-        #expect(fake.writes[2].bytes == target(2500) && fake.writes[5].bytes == target(3000))
+        #expect(fake.writtenKeys == ["Ftst", "F0Tg", "F0Md", "F1Tg", "F1Md"])
+        #expect(fake.writes[0].bytes == [1] && fake.writes[2].bytes == [1] && fake.writes[4].bytes == [1])
+        #expect(fake.writes[1].bytes == target(2500) && fake.writes[3].bytes == target(3000))
+    }
+
+    /// On a MacBook Pro with its fans at 0 rpm the SMC refused the mode for 3.9 s and 14.6 s after `Ftst` = 1
+    /// (2026-11-29). 70 refusals 0.2 s apart are 14 s, taken within one wait shared by both fans.
+    @Test func stoppedFansAreTakenAfterTheSMCRefusesForSeconds() throws {
+        let fake = smc()
+        fake.refusedModeWrites = 70
+        let waited = Waited()
+        let fans = SMCFanHardware(smc: fake, pause: { waited.add($0) }, lidClosed: { true })
+        try fans.setTargets([2500, 3000])
+        #expect(fans.controlModes().fanModes == [1, 1])
+        #expect(fake.writtenKeys.filter { $0 == "Ftst" }.count == 1)
+        #expect(waited.total == .milliseconds(200 * 70))
     }
 
     @Test func heldFansOnlyGetTargets() throws {
@@ -104,11 +117,11 @@ import ClamDownShared
         #expect(fake.writes.isEmpty)
     }
 
-    @Test func fanThatMacOSKeepsGetsNoTarget() {
+    @Test func fanThatMacOSKeepsStopsTheTakeOver() {
         let fake = smc()
         fake.ignoredWrites = ["F0Md"]
         #expect(throws: FanHardwareError.notReleasedBySystem(fan: 0)) { try hardware(fake).setTargets([2500, 3000]) }
-        #expect(!fake.writtenKeys.contains("F0Tg"))
+        #expect(!fake.writtenKeys.contains { $0.hasPrefix("F1") })
     }
 
     /// The helper holds the fans at full speed only when this count covers every fan.
@@ -181,4 +194,12 @@ import ClamDownShared
         #expect(!fans.supportsControl)
         #expect(try fans.read().cpuTemperature == 48)
     }
+}
+
+/// The pauses a take-over asked for, added up.
+private final class Waited: @unchecked Sendable {
+    private let lock = NSLock()
+    private var sum: Duration = .zero
+    func add(_ duration: Duration) { lock.withLock { sum += duration } }
+    var total: Duration { lock.withLock { sum } }
 }
