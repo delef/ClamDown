@@ -29,6 +29,8 @@ let package = Package(
         // A root-only debug tool for device checks (fan spin-up, hottest core, thermal level). Never bundled:
         // scripts/build-app.sh builds and copies only ClamDown and ClamDownHelper.
         .executableTarget(name: "ClamDownFanProbe", dependencies: ["ClamDownSensors", "ClamDownShared"]),
+        // Root-only end-to-end checks of the helper's core on the Mac's own fans, run by hand. Never bundled either.
+        .executableTarget(name: "ClamDownHelperE2E", dependencies: ["ClamDownHelperKit", "ClamDownSensors", "ClamDownShared"]),
         .executableTarget(
             name: "ClamDown",
             dependencies: ["ClamDownAppKit", "ClamDownShared", "ClamDownSensors", "ClamDownUI", .product(name: "Sparkle", package: "Sparkle")],

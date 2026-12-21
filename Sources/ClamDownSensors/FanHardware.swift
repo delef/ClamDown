@@ -39,6 +39,8 @@ public enum FanHardwareError: Error, Equatable, CustomStringConvertible {
     case unsupported
     /// macOS did not hand the fan over within the wait.
     case notReleasedBySystem(fan: Int)
+    /// macOS has not handed the fan over yet: call `setTargets` again, which goes on asking until the wait is over.
+    case handOverPending(fan: Int)
     /// A target list that does not cover every fan: taking the others would leave one with no target.
     case wrongFanCount(expected: Int, got: Int)
     /// A device check asked to write a key that is not `Ftst`, `F<n>Md` or `F<n>Tg`.
@@ -50,6 +52,7 @@ public enum FanHardwareError: Error, Equatable, CustomStringConvertible {
         switch self {
         case .unsupported: "This Mac does not allow manual fan control."
         case .notReleasedBySystem(let fan): "macOS did not hand over fan \(fan + 1)."
+        case .handOverPending(let fan): "macOS has not handed over fan \(fan + 1) yet."
         case .wrongFanCount(let expected, let got): "Expected targets for \(expected) fans, got \(got)."
         case .notAFanControlKey(let key): "\(key) is not a fan control key."
         case .notAByte(let key, let value): "\(key) takes a whole number from 0 to 255, not \(value)."
@@ -93,24 +96,31 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
     private let zoneKeys: [(group: SensorGroup, key: String)]
     public let fanCount: Int
     public let supportsControl: Bool
-    /// How long to wait for macOS to hand over a fan after `Ftst` = 1.
+    /// How long macOS may go on refusing the fans, for all of them together, from the end of the first call it refused.
     private let takeoverTimeout: Duration
     /// Waits between take-over attempts.
     private let pause: @Sendable (Duration) -> Void
+    private let clock: @Sendable () -> SuspendingClock.Instant
     private let lidReader: @Sendable () -> Bool?
+    /// When macOS first refused the take-over under way; nil when none is.
+    private var refusedSince: SuspendingClock.Instant?
+    /// How long one `setTargets` call goes on asking before it throws `handOverPending`.
+    private static let askingPerCall: Duration = .seconds(1)
 
     /// Nil when the SMC cannot be opened.
-    public convenience init?(takeoverTimeout: Duration = .seconds(5)) {
+    public convenience init?(takeoverTimeout: Duration = .seconds(20)) {
         guard let smc = SMC() else { return nil }
         self.init(smc: smc, takeoverTimeout: takeoverTimeout)
     }
 
-    init(smc: any SMCAccess, takeoverTimeout: Duration = .seconds(5),
+    init(smc: any SMCAccess, takeoverTimeout: Duration = .seconds(20),
          pause: @escaping @Sendable (Duration) -> Void = { Thread.sleep(forTimeInterval: Double($0.components.seconds) + Double($0.components.attoseconds) / 1e18) },
+         clock: @escaping @Sendable () -> SuspendingClock.Instant = { SuspendingClock.now },
          lidClosed: @escaping @Sendable () -> Bool? = SMCFanHardware.lidClosed) {
         self.smc = smc
         self.takeoverTimeout = takeoverTimeout
         self.pause = pause
+        self.clock = clock
         lidReader = lidClosed
         fanCount = Int(smc.read("FNum")?.number ?? 0)
         let allKeys = (0..<smc.keyCount()).compactMap { smc.key(at: $0) }
@@ -161,9 +171,11 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         // with neither macOS nor ClamDown driving it.
         guard rpms.count == fanCount else { throw FanHardwareError.wrongFanCount(expected: fanCount, got: rpms.count) }
         try lock.withLock {
+            // macOS can take a fan back, for example after sleep, so check the mode every time.
+            let withMacOS = rpms.indices.filter { smc.read("F\($0)Md")?.number != 1 }
+            // A wait that ended without a take-over (every fan already manual) must not shorten the next one.
+            if withMacOS.isEmpty { refusedSince = nil } else { try takeOver(withMacOS) }
             for (index, rpm) in rpms.enumerated() {
-                // macOS can take a fan back, for example after sleep, so check the mode every time.
-                if smc.read("F\(index)Md")?.number != 1 { try takeOver(fan: index) }
                 try smc.write("F\(index)Tg", bytes: Self.floatBytes(rpm))
             }
         }
@@ -226,6 +238,7 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
     /// fans it never had (agent, 2026-11-29). A mode that cannot be read is written anyway.
     public func releaseFans() throws {
         try lock.withLock {
+            refusedSince = nil
             var firstError: Error?
             for index in 0..<fanCount where smc.has("F\(index)Md") {
                 if let mode = smc.read("F\(index)Md")?.number, mode != 1 { continue }
@@ -238,15 +251,39 @@ public final class SMCFanHardware: FanHardware, @unchecked Sendable {
         }
     }
 
-    private func takeOver(fan index: Int) throws {
-        try smc.write("Ftst", bytes: [1])
-        let deadline = ContinuousClock.now.advanced(by: takeoverTimeout)
-        repeat {
-            try? smc.write("F\(index)Md", bytes: [1])
-            if smc.read("F\(index)Md")?.number == 1 { return }
-            pause(.milliseconds(200))
-        } while ContinuousClock.now < deadline
-        throw FanHardwareError.notReleasedBySystem(fan: index)
+    /// Takes `fans` from macOS, each with its minimum written as its target before its mode. On a MacBook Pro with
+    /// its fans at 0 rpm the SMC refused `F<n>Md` = 1 (result 0x82) after `Ftst` = 1 for 3.9 s with the minimum
+    /// written first and for 14.6 s without it, and for the whole of a 5 s wait without `Ftst`; once it took the first
+    /// fan it took the second at once (`ClamDownFanProbe takeStopped`, 2026-11-29). So every fan shares one wait.
+    /// The wait spans calls instead of sleeping through it: the helper calls this on its actor, which the app's
+    /// requests wait behind for up to 5 seconds, so one call asks for at most `askingPerCall` and then throws
+    /// `handOverPending`, and the next tick asks again (agent, 2026-11-30). The pauses are counted, so the SMC calls
+    /// between them make a call a little longer.
+    /// `Ftst` is written only while it is not 1 yet: whether writing it again starts the SMC's refusal over is not
+    /// measured (agent, 2026-11-30).
+    private func takeOver(_ fans: [Int]) throws {
+        if smc.read("Ftst")?.number != 1 { try smc.write("Ftst", bytes: [1]) }
+        var asked = Duration.zero
+        for index in fans {
+            guard let minimum = smc.read("F\(index)Mn")?.number else { throw SMCError.keyMissing("F\(index)Mn") }
+            try smc.write("F\(index)Tg", bytes: Self.floatBytes(minimum))
+            while true {
+                try? smc.write("F\(index)Md", bytes: [1])
+                if smc.read("F\(index)Md")?.number == 1 { break }
+                if asked >= Self.askingPerCall {
+                    let since = refusedSince ?? clock()
+                    refusedSince = since
+                    guard since.duration(to: clock()) >= takeoverTimeout else {
+                        throw FanHardwareError.handOverPending(fan: index)
+                    }
+                    refusedSince = nil
+                    throw FanHardwareError.notReleasedBySystem(fan: index)
+                }
+                pause(.milliseconds(200))
+                asked += .milliseconds(200)
+            }
+        }
+        refusedSince = nil
     }
 
     /// Apple Silicon reports CPU core temperatures under `Tp*` (performance) and `Te*` (efficiency) as floats.

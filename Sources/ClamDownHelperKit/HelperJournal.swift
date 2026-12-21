@@ -41,6 +41,8 @@ public struct FanTick: Equatable, Sendable {
         case lidOpen = "lid-open"
         /// A fault happened earlier and the retry waits: macOS has them.
         case waiting
+        /// macOS has not handed the fans over yet and the next tick asks again: macOS has them meanwhile.
+        case takingOver = "taking-over"
         /// This tick found a fault and handed the fans back.
         case fault
     }

@@ -68,6 +68,23 @@ import ClamDownSensors
         #expect(journal.entries.filter { $0.contains("Could not hand the fans back") }.count == 1)
     }
 
+    /// A take-over macOS hands over only after a few ticks is written once, when it works.
+    @Test func aDelayedTakeOverIsWrittenWhenItWorks() async throws {
+        let fans = FakeFans(temperature: 70)
+        fans.followsTargets = true
+        fans.delayTakeOver(calls: 2)
+        let journal = RecordingJournal()
+        let core = HelperCore(runner: FakeRunner(), store: FakeStore(), originals: FakeOriginalStore(), fans: fans,
+                              journal: journal)
+        try await core.enable(lowPowerOnBattery: false, now: at(0))
+        try await core.setFanPolicy(FanPolicy(points: [.init(temperature: 60, speed: 50)], onlyWhenLidClosed: true), now: at(0))
+        for second in stride(from: 3, through: 30, by: 3) { await core.updateFans(now: at(second)) }
+        #expect(journal.entries.filter { $0.hasPrefix("fans ") } == [
+            "fans change: policy: 60 °C 50 %; only with the lid closed",
+            "fans change: took the fans from macOS at 70.0 °C followed, 50 % of their range",
+        ])
+    }
+
     /// A take-over macOS refuses is asked again every 30 seconds without end: it is written once, and the take-over
     /// only when it works.
     @Test func aRefusedTakeOverAskedAgainIsWrittenOnce() async throws {

@@ -67,6 +67,8 @@ public actor HelperCore {
     private var lastFanPolicy: SuspendingClock.Instant?
     /// True from the moment ClamDown starts taking the fans until macOS has them back.
     private var fansHeld = false
+    /// True while macOS has not yet handed over the fans `fansHeld` records as taken.
+    private var takeOverPending = false
     /// The speeds last set, in fan order. Nil while macOS has the fans.
     private var fanTargets: [Double]?
     /// When `fanTargets` were last written by `updateFans`; the allowed fall grows with the time since.
@@ -561,13 +563,14 @@ public actor HelperCore {
         tick.percent = percent
         tick.override = override
         do {
-            let takingOver = !fansHeld
-            if takingOver {
+            let takingOver = !fansHeld || takeOverPending
+            if !fansHeld {
                 // Record the take-over before touching the fans, so a crash cannot leave them stuck.
                 try recordFansHeld(true)
                 fansHeld = true
             }
             try hardware.setTargets(targets)
+            takeOverPending = false
             // Written once the fans took the targets: a take-over macOS refuses is retried every 30 seconds, and
             // an entry for each try would push the changes out of the log (agent, 2026-11-29).
             if takingOver {
@@ -585,6 +588,14 @@ public actor HelperCore {
             health.tickHeld(now: now)
             tick.targets = targets
             tick.outcome = .set
+        } catch FanHardwareError.handOverPending {
+            // The SMC refuses fans at 0 rpm for seconds; the hardware gives up by itself after 20 seconds. Not a
+            // fault: the next tick asks again. Until then a fan may have no one driving it (`Ftst` = 1 with the fan
+            // in automatic mode), as during the wait inside one call that this replaced.
+            takeOverPending = true
+            fanTargets = nil
+            lagWatch = LagWatch()
+            tick.outcome = .takingOver
         } catch {
             let refused = if case FanHardwareError.notReleasedBySystem = error { true } else { false }
             fault("Could not set the fan speed: \(error)", refusedByMacOS: refused, now: now)
