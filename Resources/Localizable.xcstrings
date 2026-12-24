@@ -2,7 +2,14 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        }
+      }
     },
     "%@ %@" : {
       "comment" : "Two whole sentences, one after the other.",
@@ -11,6 +18,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
           }
         }
       }
@@ -23,14 +36,44 @@
             "state" : "new",
             "value" : "%1$@ (%2$@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
         }
       }
     },
     "%@ rpm" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 转/分钟"
+          }
+        }
+      }
+    },
+    "%@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@。"
+          }
+        }
+      }
     },
     "%lld %%" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        }
+      }
     },
     "%lld degrees, %lld percent" : {
       "localizations" : {
@@ -39,11 +82,24 @@
             "state" : "new",
             "value" : "%1$lld degrees, %2$lld percent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 度，百分之 %2$lld"
+          }
         }
       }
     },
     "%lld °C" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld °C"
+          }
+        }
+      }
     },
     "%lld °C · %lld %%" : {
       "localizations" : {
@@ -51,6 +107,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld °C · %2$lld %%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld °C，%2$lld%%"
           }
         }
       }
@@ -62,6 +124,12 @@
             "state" : "new",
             "value" : "%1$lld °C · %2$lld %% · %3$@ rpm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld °C，%2$lld%%，%3$@ 转/分钟"
+          }
         }
       }
     },
@@ -72,500 +140,1764 @@
             "state" : "new",
             "value" : "%1$lld%2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld%2$@"
+          }
         }
       }
     },
     "1 hour" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 小时"
+          }
+        }
+      }
     },
     "1 minute" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 分钟"
+          }
+        }
+      }
     },
     "2 hours" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 小时"
+          }
+        }
+      }
     },
     "2 minutes" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 分钟"
+          }
+        }
+      }
     },
     "30 minutes" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 分钟"
+          }
+        }
+      }
     },
     "30 seconds" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 秒"
+          }
+        }
+      }
     },
     "4 hours" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 小时"
+          }
+        }
+      }
     },
     "5 minutes" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 分钟"
+          }
+        }
+      }
     },
     "8 hours" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 小时"
+          }
+        }
+      }
     },
     "A New Menu Bar Icon" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的菜单栏图标"
+          }
+        }
+      }
     },
     "A closed laptop: a moon while ClamDown is off, rays while it keeps the Mac awake. Change it any time in Settings > Appearance." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新图标是一台合盖的笔记本电脑。ClamDown 关闭时显示月亮，保持 Mac 唤醒时显示光芒。可随时在「设置」>「外观」中更改。"
+          }
+        }
+      }
     },
     "A small background helper with administrator rights changes the sleep setting and drives the fans. It does nothing else." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "具有管理员权限的后台辅助程序仅负责更改睡眠设置和控制风扇。"
+          }
+        }
+      }
     },
     "About" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
     },
     "About ClamDown" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于 ClamDown"
+          }
+        }
+      }
     },
     "Adds ClamDown to the Dock. Clicking it opens these settings." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在程序坞中显示 ClamDown。点击图标可打开设置。"
+          }
+        }
+      }
     },
     "Advanced" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级"
+          }
+        }
+      }
     },
     "After Switching Off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后"
+          }
+        }
+      }
     },
     "Airflow" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "气流"
+          }
+        }
+      }
     },
     "Allow" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        }
+      }
     },
     "Allow Notifications" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许通知"
+          }
+        }
+      }
     },
     "Allow the helper" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许辅助程序"
+          }
+        }
+      }
     },
     "Allowed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许"
+          }
+        }
+      }
     },
     "Allow…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许…"
+          }
+        }
+      }
     },
     "Always" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终"
+          }
+        }
+      }
     },
     "Apache License 2.0 · Updates by Sparkle" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apache 2.0 许可证，使用 Sparkle 更新"
+          }
+        }
+      }
     },
     "Appearance" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
     },
     "Approve ClamDown in System Settings > Login Items" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「系统设置」>「登录项」中允许 ClamDown"
+          }
+        }
+      }
     },
     "Approve in System Settings" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统设置中允许"
+          }
+        }
+      }
     },
     "Back" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
     },
     "Battery" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池"
+          }
+        }
+      }
     },
     "CPU" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        }
+      }
     },
     "CPU Temperature" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU 温度"
+          }
+        }
+      }
+    },
+    "Cannot open the SMC." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问 SMC。"
+          }
+        }
+      }
+    },
+    "Cannot read the CPU temperature." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 CPU 温度。"
+          }
+        }
+      }
     },
     "Cannot read the temperature sensors." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取温度传感器。"
+          }
+        }
+      }
     },
     "Check Automatically" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检查"
+          }
+        }
+      }
     },
     "Check Now" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即检查"
+          }
+        }
+      }
     },
     "Check for Updates…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新…"
+          }
+        }
+      }
     },
     "Checked %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次检查：%@"
+          }
+        }
+      }
     },
     "Checking…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        }
+      }
     },
     "ClamDown" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown"
+          }
+        }
+      }
     },
     "ClamDown Setup" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 设置向导"
+          }
+        }
+      }
     },
     "ClamDown can open in the menu bar when you log in, so it is ready when you need it." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 可在你登录时自动出现在菜单栏，方便随时使用。"
+          }
+        }
+      }
+    },
+    "ClamDown cannot reach the fans to hand them back to macOS" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 无法访问风扇，无法将控制权交还给 macOS"
+          }
+        }
+      }
+    },
+    "ClamDown could not hand the fans back to macOS" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 无法将风扇控制权交还给 macOS"
+          }
+        }
+      }
     },
     "ClamDown did not turn on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 未能开启"
+          }
+        }
+      }
     },
     "ClamDown did not turn on." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 未能开启。"
+          }
+        }
+      }
     },
     "ClamDown hands the fans back when it quits or crashes." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 退出或崩溃后，将风扇控制权交还给 macOS。"
+          }
+        }
+      }
     },
     "ClamDown is not controlling the fans. The fans run at full speed." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已停止控制风扇。风扇将以全速运行。"
+          }
+        }
+      }
     },
     "ClamDown is not controlling the fans. macOS has them." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已停止控制风扇。风扇现由 macOS 控制。"
+          }
+        }
+      }
     },
     "ClamDown is on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已开启"
+          }
+        }
+      }
     },
     "ClamDown is still setting up the helper. Try again in a moment." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 正在设置辅助程序，请稍后重试。"
+          }
+        }
+      }
     },
     "ClamDown keeps your MacBook working with the lid closed, so your agents keep going. It locks the screen, drives the fans, and switches itself off before a low battery or heat becomes a problem." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 让 MacBook 合盖后继续运行，编程智能体也能继续工作。它会锁定屏幕、控制风扇，并在电量过低或温度过高前自动关闭。"
+          }
+        }
+      }
     },
     "ClamDown let the Mac sleep at %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已于 %@ 允许 Mac 进入睡眠。"
+          }
+        }
+      }
     },
     "ClamDown let the Mac sleep on %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已于 %@ 允许 Mac 进入睡眠。"
+          }
+        }
+      }
     },
     "ClamDown lives in the menu bar. Look for this icon:" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单栏中找到 ClamDown 图标："
+          }
+        }
+      }
     },
     "ClamDown needs a small background helper with administrator rights. It changes the sleep setting and drives the fans, and it does nothing else. macOS asks you to allow it once." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 需要一个具有管理员权限的后台辅助程序，仅用于更改睡眠设置和控制风扇。macOS 会请求一次授权。"
+          }
+        }
+      }
     },
     "ClamDown needs attention" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 需要处理"
+          }
+        }
+      }
     },
     "ClamDown put the Mac to sleep at %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已于 %@ 让 Mac 进入睡眠。"
+          }
+        }
+      }
     },
     "ClamDown put the Mac to sleep on %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已于 %@ 让 Mac 进入睡眠。"
+          }
+        }
+      }
     },
     "ClamDown switched off while you were away" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 已在你离开时关闭"
+          }
+        }
+      }
     },
     "ClamDown takes the fans and cools early, because a closed Mac has little airflow." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 合盖后气流较弱，ClamDown 会接管风扇并提前散热。"
+          }
+        }
+      }
     },
     "ClamDown, %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown，%@"
+          }
+        }
+      }
     },
     "ClamDown, %@, needs attention" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown，%@，需要处理"
+          }
+        }
+      }
     },
     "ClamDown, on for a set time" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown，已定时开启"
+          }
+        }
+      }
     },
     "ClamDown, turning on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown，正在开启"
+          }
+        }
+      }
     },
     "Continue" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
     },
     "Controlled By" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制方"
+          }
+        }
+      }
     },
     "Cooling" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "散热"
+          }
+        }
+      }
     },
     "Copied" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        }
+      }
     },
     "Copy" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
+        }
+      }
     },
     "Could not change Launch at Login: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改登录时启动设置：%@"
+          }
+        }
+      }
     },
     "Could not change Low Power Mode: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改低电量模式：%@"
+          }
+        }
+      }
     },
     "Could not control the fans: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法控制风扇：%@"
+          }
+        }
+      }
+    },
+    "Could not hand the fans back to macOS: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将风扇控制权交还给 macOS：%@"
+          }
+        }
+      }
     },
     "Could not put the original power settings back: %@. The helper stays installed." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复原有电源设置：%@。辅助程序仍保留。"
+          }
+        }
+      }
+    },
+    "Could not read every fan." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取所有风扇的数据。"
+          }
+        }
+      }
+    },
+    "Could not read the fans." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取风扇数据。"
+          }
+        }
+      }
+    },
+    "Could not read the sensors: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取传感器：%@"
+          }
+        }
+      }
     },
     "Could not reinstall the helper: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重新安装辅助程序：%@"
+          }
+        }
+      }
     },
     "Could not remove the helper: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除辅助程序：%@"
+          }
+        }
+      }
     },
     "Could not save settings: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存设置：%@"
+          }
+        }
+      }
+    },
+    "Could not set the fan speed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法设置风扇转速：%@"
+          }
+        }
+      }
     },
     "Could not turn off: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法关闭：%@"
+          }
+        }
+      }
     },
     "Could not update the helper: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新辅助程序：%@"
+          }
+        }
+      }
     },
     "Critical" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "临界"
+          }
+        }
+      }
     },
     "Critical (latest)" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "临界（最晚）"
+          }
+        }
+      }
     },
     "Cup" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杯子"
+          }
+        }
+      }
     },
     "Curve" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇曲线"
+          }
+        }
+      }
     },
     "Disabled" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停用"
+          }
+        }
+      }
     },
     "Done" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
     },
     "Drives the fans with the lid closed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖时控制风扇"
+          }
+        }
+      }
     },
     "Drives the fans, with the lid open too" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开盖和合盖时均控制风扇"
+          }
+        }
+      }
     },
     "Enabled" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用"
+          }
+        }
+      }
     },
     "Fair" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏高"
+          }
+        }
+      }
     },
     "Fair (earliest)" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏高（最早）"
+          }
+        }
+      }
+    },
+    "Fan %@ does not reach the speed it was set to." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇 %@ 未达到设定转速。"
+          }
+        }
+      }
+    },
+    "Fan %@ reports no usable speed range." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇 %@ 未报告可用的转速范围。"
+          }
+        }
+      }
     },
     "Fan %lld" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇 %lld"
+          }
+        }
+      }
     },
     "Fan Control" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇控制"
+          }
+        }
+      }
     },
     "Fan control paused. ClamDown takes the fans again in a moment; macOS has them until then." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇控制已暂停。ClamDown 将很快尝试接管，此前由 macOS 控制。"
+          }
+        }
+      }
     },
     "Fan control paused. ClamDown takes the fans again in a moment; they run at full speed until then." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇控制已暂停。ClamDown 将很快尝试接管，此前风扇以全速运行。"
+          }
+        }
+      }
     },
     "Fan curve over the hottest temperature" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随最高温度变化的风扇曲线"
+          }
+        }
+      }
     },
     "Fans" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇"
+          }
+        }
+      }
     },
     "Fans stay at their lowest speed up to the first point and reach full speed at the second, following the hottest of the CPU, GPU, battery, SSD, Wi-Fi and airflow sensors. The CPU and GPU count as the chip temperature macOS itself steers by, averaged over half a minute, so a few seconds of load do not make the fans roar." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达到第一个温度点前，风扇保持最低转速；达到第二个温度点时，风扇全速运行。曲线取 CPU、GPU、电池、SSD、Wi-Fi 和气流传感器中的最高温度。CPU 和 GPU 采用 macOS 用于温控的芯片温度，以 30 秒平均值计算，避免短时负载让风扇突然提速。"
+          }
+        }
+      }
     },
     "Finish Setup…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成设置…"
+          }
+        }
+      }
     },
     "Five points, each at or above the one before it, on the hottest sensor, with the CPU and GPU counted as in Standard; the fans never run under the safety floor." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按最高传感器温度设置五个点，每个点的转速不得低于前一点。CPU 和 GPU 的温度计算沿用标准模式，风扇转速始终不低于安全下限。"
+          }
+        }
+      }
     },
     "For At Least" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持续至少"
+          }
+        }
+      }
     },
     "Full speed at " : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全速温度："
+          }
+        }
+      }
     },
     "Full speed: a CPU core is at its limit." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全速运行：某个 CPU 核心已达到温度上限。"
+          }
+        }
+      }
     },
     "Full speed: macOS reports the Mac as hot." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全速运行：macOS 检测到 Mac 温度过高。"
+          }
+        }
+      }
     },
     "Full speed: the battery is hot." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全速运行：电池温度过高。"
+          }
+        }
+      }
     },
     "GPU" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU"
+          }
+        }
+      }
     },
     "General" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
+          }
+        }
+      }
     },
     "Heat" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温度"
+          }
+        }
+      }
     },
     "Helper" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序"
+          }
+        }
+      }
     },
     "Helper reinstalled." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重新安装辅助程序。"
+          }
+        }
+      }
     },
     "Helper removed. It did not answer, so the original power settings were not checked. Turn On sets it up again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序已移除。由于它没有响应，无法确认原有电源设置。选择「开启」即可重新设置。"
+          }
+        }
+      }
     },
     "Helper removed. Turn On sets it up again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序已移除。选择「开启」即可重新设置。"
+          }
+        }
+      }
     },
     "Hottest" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高温度"
+          }
+        }
+      }
     },
     "Hottest temperature" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高温度"
+          }
+        }
+      }
     },
     "How ClamDown looks in the menu bar." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 ClamDown 在菜单栏中的外观。"
+          }
+        }
+      }
     },
     "How long ClamDown keeps the Mac awake, and what it does meanwhile." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定 Mac 保持唤醒的时长和此期间的行为。"
+          }
+        }
+      }
     },
     "Icon Style" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图标样式"
+          }
+        }
+      }
     },
     "Installs the helper from this version again. Use it when the helper is stuck." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安装当前版本的辅助程序。辅助程序卡住时可使用此功能。"
+          }
+        }
+      }
     },
     "Keep Awake" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持唤醒"
+          }
+        }
+      }
     },
     "Keep the Cup" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留杯子图标"
+          }
+        }
+      }
     },
     "Keep the Mac cool" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 Mac 散热"
+          }
+        }
+      }
     },
     "Keep this icon" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留当前图标"
+          }
+        }
+      }
     },
     "Keeps a closed MacBook awake for your coding agents" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 MacBook 合盖后继续运行编程智能体"
+          }
+        }
+      }
     },
     "Know when ClamDown switches off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时接收通知"
+          }
+        }
+      }
     },
     "Launch at Login" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时启动"
+          }
+        }
+      }
     },
     "Lets the Mac sleep as soon as the power adapter is disconnected." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开电源适配器后立即允许 Mac 睡眠。"
+          }
+        }
+      }
     },
     "Lets the Mac sleep at this level, so it does not run flat in a bag." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电量降至此值时允许 Mac 睡眠，避免在包里耗尽电量。"
+          }
+        }
+      }
     },
     "Lets the Mac sleep when macOS reports this thermal level. Now: %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 报告达到所选热状态时允许 Mac 睡眠。当前：%@。"
+          }
+        }
+      }
     },
     "Lets the Mac sleep when the battery stays this hot, as it can in a bag. Now: %@." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池持续达到设定温度时允许 Mac 睡眠，避免放在包里时积热。当前：%@。"
+          }
+        }
+      }
     },
     "Level" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电量"
+          }
+        }
+      }
     },
     "Lid" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "笔记本"
+          }
+        }
+      }
     },
     "Limit" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阈值"
+          }
+        }
+      }
     },
     "Links" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接"
+          }
+        }
+      }
     },
     "Lock Screen When Closed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖时锁定屏幕"
+          }
+        }
+      }
     },
     "Locks the screen when the lid closes" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖时锁定屏幕"
+          }
+        }
+      }
     },
     "Look: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观：%@"
+          }
+        }
+      }
     },
     "Looks for a new version on GitHub once a day. Sends nothing about you or your Mac." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天在 GitHub 上检查一次更新，不发送关于你或 Mac 的信息。"
+          }
+        }
+      }
     },
     "Low Power Mode on Battery" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用电池时开启低电量模式"
+          }
+        }
+      }
     },
     "Lower Speed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降低转速"
+          }
+        }
+      }
     },
     "Menu Bar" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏"
+          }
+        }
+      }
     },
     "Needs approval" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要授权"
+          }
+        }
+      }
     },
     "Never" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永不"
+          }
+        }
+      }
     },
     "No protection is switched on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用任何保护"
+          }
+        }
+      }
     },
     "Nominal" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        }
+      }
     },
     "Not allowed yet" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未允许"
+          }
+        }
+      }
     },
     "Not installed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装"
+          }
+        }
+      }
     },
     "Not set up yet" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未设置"
+          }
+        }
+      }
     },
     "Not turned on because the Mac is hot (%@)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 温度过高（%@），未开启。"
+          }
+        }
+      }
     },
     "Not turned on because the battery is at %lld%%." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池电量为 %lld%%，未开启。"
+          }
+        }
+      }
     },
     "Not turned on because the battery is hot (%lld °C)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池温度过高（%lld °C），未开启。"
+          }
+        }
+      }
     },
     "Not turned on because the power adapter is unplugged." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电源适配器已断开，未开启。"
+          }
+        }
+      }
     },
     "Not turned on because the timer has ended." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计时已结束，未开启。"
+          }
+        }
+      }
     },
     "Notifications" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        }
+      }
     },
     "Notifications for ClamDown are off in System Settings." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 的通知已在系统设置中关闭。"
+          }
+        }
+      }
     },
     "Notify When Switched Off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时发送通知"
+          }
+        }
+      }
     },
     "Now" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前"
+          }
+        }
+      }
     },
     "Now %lld °C" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前 %lld °C"
+          }
+        }
+      }
     },
     "OK" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
+        }
+      }
     },
     "Off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭"
+          }
+        }
+      }
     },
     "On" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开启"
+          }
+        }
+      }
     },
     "On until %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启至 %@"
+          }
+        }
+      }
     },
     "On until 7:26 PM" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启至晚上 7:26"
+          }
+        }
+      }
     },
     "Open Login Items" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开登录项"
+          }
+        }
+      }
     },
     "Open Notification Settings" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开通知设置"
+          }
+        }
+      }
     },
     "Opens ClamDown in the menu bar when you log in." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时在菜单栏中启动 ClamDown。"
+          }
+        }
+      }
     },
     "Opens Login Items & Extensions, where macOS asks you to allow the helper." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「登录项与扩展」，按 macOS 提示允许辅助程序。"
+          }
+        }
+      }
     },
     "Open…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开…"
+          }
+        }
+      }
     },
     "Point %lld" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 个点"
+          }
+        }
+      }
     },
     "Point %lld: %lld degrees, %lld percent" : {
       "localizations" : {
@@ -574,131 +1906,424 @@
             "state" : "new",
             "value" : "Point %1$lld: %2$lld degrees, %3$lld percent"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 个点：%2$lld 度，百分之 %3$lld"
+          }
         }
       }
     },
     "Power" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电源"
+          }
+        }
+      }
     },
     "Primary" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要"
+          }
+        }
+      }
     },
     "Protection" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护"
+          }
+        }
+      }
     },
     "Protection is already on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保护已启用"
+          }
+        }
+      }
     },
     "Put the Mac to Sleep" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Mac 进入睡眠"
+          }
+        }
+      }
     },
     "Puts back your original power settings and removes the helper. Turn On sets it up again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复原有电源设置并移除辅助程序。选择「开启」即可重新设置。"
+          }
+        }
+      }
     },
     "Puts this mode's curve back to its defaults." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此模式的风扇曲线恢复为默认值。"
+          }
+        }
+      }
     },
     "Quit ClamDown" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 ClamDown"
+          }
+        }
+      }
     },
     "Raise Speed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提高转速"
+          }
+        }
+      }
     },
     "Reinstall" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安装"
+          }
+        }
+      }
     },
     "Reinstall Helper" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新安装辅助程序"
+          }
+        }
+      }
     },
     "Release Notes" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发行说明"
+          }
+        }
+      }
     },
     "Remove" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
     },
     "Remove Helper" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除辅助程序"
+          }
+        }
+      }
     },
     "Report a Problem" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
+        }
+      }
     },
     "Reset" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
     },
     "Reset All Settings" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置所有设置"
+          }
+        }
+      }
     },
     "Restores every setting to its default. Launch at Login stays as it is." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将所有设置恢复为默认值。「登录时启动」设置保持不变。"
+          }
+        }
+      }
     },
     "Running" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行中"
+          }
+        }
+      }
     },
     "SSD" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSD"
+          }
+        }
+      }
     },
     "Safety floor" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全下限"
+          }
+        }
+      }
     },
     "Secondary" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次要"
+          }
+        }
+      }
     },
     "Security" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全"
+          }
+        }
+      }
     },
     "Serious" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "严重"
+          }
+        }
+      }
     },
     "Sets when ClamDown turns off." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 ClamDown 何时关闭。"
+          }
+        }
+      }
     },
     "Setting up the helper…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在设置辅助程序…"
+          }
+        }
+      }
     },
     "Settings" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
     },
     "Settings…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置…"
+          }
+        }
+      }
     },
     "Setup" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
     },
     "Setup Assistant" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置向导"
+          }
+        }
+      }
     },
     "Show Dock Icon" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示程序坞图标"
+          }
+        }
+      }
     },
     "Skip" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
+        }
+      }
     },
     "Sleep" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠"
+          }
+        }
+      }
     },
     "Source Code" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码"
+          }
+        }
+      }
     },
     "Speeds up from " : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始提速温度："
+          }
+        }
+      }
     },
     "Standard" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准"
+          }
+        }
+      }
     },
     "Start with your Mac" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随 Mac 登录启动"
+          }
+        }
+      }
     },
     "Starting the helper…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动辅助程序…"
+          }
+        }
+      }
     },
     "Startup" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动"
+          }
+        }
+      }
     },
     "Startup, notifications and a fresh start." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理启动、通知和设置重置。"
+          }
+        }
+      }
     },
     "Status" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
+          }
+        }
+      }
     },
     "Step %lld of %lld" : {
       "localizations" : {
@@ -707,194 +2332,654 @@
             "state" : "new",
             "value" : "Step %1$lld of %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 步，共 %2$lld 步"
+          }
         }
       }
     },
     "Switch Off After" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定时关闭"
+          }
+        }
+      }
     },
     "Switch Off When Hot" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 温度过高时关闭"
+          }
+        }
+      }
     },
     "Switch Off When Unplugged" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开电源时关闭"
+          }
+        }
+      }
     },
     "Switch Off When the Battery Is Hot" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池温度过高时关闭"
+          }
+        }
+      }
     },
     "Switch Off at Low Battery" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电量过低时关闭"
+          }
+        }
+      }
     },
     "Switched off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭"
+          }
+        }
+      }
     },
     "Switches off at %lld%% battery" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电量降至 %lld%% 时关闭"
+          }
+        }
+      }
     },
     "Switches off when the Mac gets hot" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 温度过高时关闭"
+          }
+        }
+      }
     },
     "Switches on Low Power Mode on battery while ClamDown is on, and puts it back afterwards." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 开启期间，使用电池供电时会启用低电量模式，关闭后会恢复原设置。"
+          }
+        }
+      }
     },
     "Tells you when ClamDown switches itself off, for example at low battery. The menu always shows the reason." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 自动关闭时会发送通知，例如电量过低时。关闭原因始终显示在菜单中。"
+          }
+        }
+      }
     },
     "The ClamDown icon in the menu bar" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏中的 ClamDown 图标"
+          }
+        }
+      }
     },
     "The Mac can sleep now." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 现在可以睡眠。"
+          }
+        }
+      }
     },
     "The Mac is going to sleep." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 即将进入睡眠。"
+          }
+        }
+      }
     },
     "The Mac was hot (%@)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 温度过高（%@）。"
+          }
+        }
+      }
     },
     "The app is not code-signed, so it cannot talk to the helper." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 未经过代码签名，无法与辅助程序通信。"
+          }
+        }
+      }
     },
     "The battery was at %lld%%." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池电量为 %lld%%。"
+          }
+        }
+      }
     },
     "The battery was hot (%lld °C)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池温度过高（%lld °C）。"
+          }
+        }
+      }
     },
     "The helper could not be registered." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法注册辅助程序。"
+          }
+        }
+      }
     },
     "The helper could not read the sensors." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序无法读取传感器。"
+          }
+        }
+      }
     },
     "The helper did not answer, and registering it again failed: %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序未响应，重新注册失败：%@"
+          }
+        }
+      }
     },
     "The helper did not answer." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序未响应。"
+          }
+        }
+      }
     },
     "The helper did not confirm, so it will reset by itself within 90 seconds." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序没有确认，将在 90 秒内自动重置。"
+          }
+        }
+      }
     },
     "The helper is missing from the app bundle." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 软件包中缺少辅助程序。"
+          }
+        }
+      }
     },
     "The helper is not running, so ClamDown cannot drive the fans yet. Turn ClamDown on once to set it up." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序未运行，ClamDown 暂时无法控制风扇。开启一次 ClamDown 即可设置。"
+          }
+        }
+      }
     },
     "The helper is not set up" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序尚未设置"
+          }
+        }
+      }
     },
     "The helper proxy has an unexpected type." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序代理的类型有误。"
+          }
+        }
+      }
     },
     "The helper sent an unreadable sensor report." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序返回了无法读取的传感器报告。"
+          }
+        }
+      }
     },
     "The helper stopped the mode." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序已停止保持唤醒。"
+          }
+        }
+      }
     },
     "The icon fills in while ClamDown is on." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 开启时，图标会变为实心。"
+          }
+        }
+      }
+    },
+    "The mode is not on" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持唤醒功能未开启"
+          }
+        }
+      }
     },
     "The power adapter was unplugged." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电源适配器已断开。"
+          }
+        }
+      }
     },
     "The timer ended." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计时已结束。"
+          }
+        }
+      }
+    },
+    "This Mac does not allow manual fan control." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 不支持手动控制风扇。"
+          }
+        }
+      }
     },
     "This can take up to half a minute." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多需要约 30 秒。"
+          }
+        }
+      }
     },
     "Try Again" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
     },
     "Turn Off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
     },
     "Turn Off In" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定关闭倒计时"
+          }
+        }
+      }
     },
     "Turn On" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启"
+          }
+        }
+      }
     },
     "Turn On For" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定时开启"
+          }
+        }
+      }
     },
     "Turn On Now" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即开启"
+          }
+        }
+      }
     },
     "Turn it on before you close the lid." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在合盖前开启。"
+          }
+        }
+      }
     },
     "Turn on ClamDown in System Settings > General > Login Items & Extensions." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「系统设置」>「通用」>「登录项与扩展」中开启 ClamDown。"
+          }
+        }
+      }
     },
     "Turn on ClamDown in System Settings > General > Login Items & Extensions. If it is on there, reinstall the helper." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「系统设置」>「通用」>「登录项与扩展」中开启 ClamDown。如果已经开启，请重新安装辅助程序。"
+          }
+        }
+      }
     },
     "Turned off because macOS no longer allows the helper. Open Setup to allow it again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 已撤销辅助程序的许可，ClamDown 已关闭。请打开设置向导重新授权。"
+          }
+        }
+      }
     },
     "Turned off because the Mac is hot (%@)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 温度过高（%@），已关闭。"
+          }
+        }
+      }
     },
     "Turned off because the battery is at %lld%%." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池电量为 %lld%%，已关闭。"
+          }
+        }
+      }
     },
     "Turned off because the battery is hot (%lld °C)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电池温度过高（%lld °C），已关闭。"
+          }
+        }
+      }
     },
     "Turned off because the helper stopped the mode." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序已停止保持唤醒，ClamDown 已关闭。"
+          }
+        }
+      }
     },
     "Turned off because the power adapter was unplugged." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电源适配器已断开，已关闭。"
+          }
+        }
+      }
     },
     "Turned off because the timer ended." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计时已结束，已关闭。"
+          }
+        }
+      }
     },
     "Turning On…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在开启…"
+          }
+        }
+      }
     },
     "Turning on…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在开启…"
+          }
+        }
+      }
     },
     "Turns ClamDown off." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 ClamDown。"
+          }
+        }
+      }
     },
     "Turns ClamDown on for a set time." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启 ClamDown 并设定时长。"
+          }
+        }
+      }
     },
     "Turns ClamDown on." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启 ClamDown。"
+          }
+        }
+      }
     },
     "Turns off at %@" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在 %@ 关闭"
+          }
+        }
+      }
     },
     "Turns the mode off by itself after this time. Turn On For… in the menu overrides it once." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达到所设时长后自动关闭。菜单中的「定时开启」可为当次使用覆盖此设置。"
+          }
+        }
+      }
     },
     "Undo" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
     },
     "Unknown helper status." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助程序状态未知。"
+          }
+        }
+      }
     },
     "Until Switched Off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直到手动关闭"
+          }
+        }
+      }
     },
     "Update to %@…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新到 %@…"
+          }
+        }
+      }
     },
     "Updates" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
     },
     "Use the New Icon" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用新图标"
+          }
+        }
+      }
     },
     "Use this icon" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此图标"
+          }
+        }
+      }
     },
     "Version %@ (%@)" : {
       "localizations" : {
@@ -903,107 +2988,384 @@
             "state" : "new",
             "value" : "Version %1$@ (%2$@)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %1$@（%2$@）"
+          }
         }
       }
     },
     "Version %@ is available" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@ 已可用"
+          }
+        }
+      }
     },
     "Waiting for the helper to start…" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待辅助程序启动…"
+          }
+        }
+      }
     },
     "Waiting for you" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待你的操作"
+          }
+        }
+      }
     },
     "Walks through the helper, notifications and startup again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新设置辅助程序、通知和启动选项。"
+          }
+        }
+      }
     },
     "Website" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网站"
+          }
+        }
+      }
     },
     "Welcome to ClamDown" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎使用 ClamDown"
+          }
+        }
+      }
     },
     "When ClamDown lets a Mac in a bag go to sleep." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 ClamDown 何时允许放在包里的 Mac 睡眠。"
+          }
+        }
+      }
     },
     "When low battery or heat switches ClamDown off and nobody is at the Mac, it goes to sleep at once." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 因电量过低或温度过高而关闭时，如果无人使用 Mac，它将立即进入睡眠。"
+          }
+        }
+      }
     },
     "While ClamDown is on and the lid is closed. With the lid open, macOS keeps the fans quiet while you work." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在 ClamDown 开启且 Mac 合盖时接管风扇。开盖时由 macOS 控制风扇，让工作环境保持安静。"
+          }
+        }
+      }
     },
     "Wi-Fi" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        }
+      }
     },
     "With Lid Closed" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖时"
+          }
+        }
+      }
     },
     "With the lid closed you cannot see the menu. A notification tells you when ClamDown switched itself off, for example at low battery or when the Mac got hot." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖后无法查看菜单。ClamDown 因电量过低或 Mac 温度过高等原因自动关闭时，会发送通知。"
+          }
+        }
+      }
     },
     "With the lid open too, also while ClamDown is off. macOS lets the Mac run hot before its fans speed up." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开盖时也控制风扇，即使 ClamDown 已关闭。macOS 通常等到 Mac 温度较高才提高风扇转速。"
+          }
+        }
+      }
     },
     "Without this, a Mac kept awake with the lid closed opens without a password." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若未开启此项，合盖后仍保持唤醒的 Mac 再次打开时无需输入密码。"
+          }
+        }
+      }
     },
     "You can change all of this in Settings." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以在「设置」中更改这些选项。"
+          }
+        }
+      }
     },
     "You have the latest version" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新版本"
+          }
+        }
+      }
     },
     "You're set" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置完成"
+          }
+        }
+      }
     },
     "macOS" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        }
+      }
     },
     "macOS controls the fans. ClamDown does not touch them." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风扇始终由 macOS 控制。"
+          }
+        }
+      }
     },
     "macOS could not set up the helper (error %lld)." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 无法设置辅助程序（错误 %lld）。"
+          }
+        }
+      }
     },
     "macOS did not allow the helper to start. Allow ClamDown in Login Items, then try again." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 未允许辅助程序启动。请在「登录项」中允许 ClamDown，然后重试。"
+          }
+        }
+      }
+    },
+    "macOS did not hand over fan %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 未交出风扇 %@ 的控制权。"
+          }
+        }
+      }
     },
     "macOS does not let the helper start" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 未允许辅助程序启动"
+          }
+        }
+      }
+    },
+    "macOS has not handed over fan %@ yet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 尚未交出风扇 %@ 的控制权。"
+          }
+        }
+      }
     },
     "macOS is not showing ClamDown's notifications yet." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 目前未显示 ClamDown 的通知。"
+          }
+        }
+      }
     },
     "macOS keeps the fans slow until the chip is very hot, and near idle with the lid closed. ClamDown can speed them up along a curve you choose in Settings." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 通常在芯片很热时才提高转速，合盖时风扇接近怠速。你可以在「设置」中选择曲线，让 ClamDown 提前提高转速。"
+          }
+        }
+      }
     },
     "macOS keeps the fans, also with the lid closed." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合盖时风扇也由 macOS 控制。"
+          }
+        }
+      }
     },
     "macOS no longer allowed the helper." : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 已撤销辅助程序的许可。"
+          }
+        }
+      }
     },
     "max" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高"
+          }
+        }
+      }
     },
     "min" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低"
+          }
+        }
+      }
     },
     "off" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭"
+          }
+        }
+      }
     },
     "on" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已开启"
+          }
+        }
+      }
     },
     "on for a set time" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已定时开启"
+          }
+        }
+      }
+    },
+    "pmset reported a sleep setting ClamDown cannot read" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClamDown 无法读取 pmset 返回的睡眠设置"
+          }
+        }
+      }
     },
     "rpm" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转/分钟"
+          }
+        }
+      }
+    },
+    "timedOut" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行 pmset 超时"
+          }
+        }
+      }
     },
     "unknown" : {
-
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
